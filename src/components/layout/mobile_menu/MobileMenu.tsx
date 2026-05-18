@@ -51,14 +51,14 @@ export default function MobileMenu({
                         </li>
                     )}
                     <li>
-                        <Link to="/manager-profile">
+                        <Link to="/manager-profile" onClick={onClose}>
                             <i className="bi bi-person-circle"></i>
                             管理者プロフィール
                         </Link>
                     </li>
 
                     <li>
-                        <Link to="/contact">
+                        <Link to="/contact" onClick={onClose}>
                             <i className="bi bi-envelope-fill"></i>
                             お問い合わせ
                         </Link>
