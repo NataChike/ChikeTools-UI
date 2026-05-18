@@ -1,0 +1,14 @@
+.badge-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    font-size: 0.7rem;
+    font-weight: 600;
+
+    background: #6f42c1;
+    color: white;
+
+    padding: 3px 6px;
+    border-radius: 5px;
+}

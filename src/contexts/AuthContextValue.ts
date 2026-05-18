@@ -1,0 +1,38 @@
+import {
+    createContext,
+} from 'react'
+
+import type {
+    AuthResponse,
+    AuthTokenResponsePassword,
+    Session,
+    User,
+} from '@supabase/supabase-js'
+
+export type UserProfile = {
+    id: string
+    username: string
+    profile_completed: boolean
+}
+
+export type AuthContextType = {
+    user: User | null
+    profile: UserProfile | null
+    session: Session | null
+    loading: boolean
+
+    login: (
+        email: string,
+        password: string
+    ) => Promise<AuthTokenResponsePassword>
+
+    signUp: (
+        email: string,
+        password: string
+    ) => Promise<AuthResponse>
+
+    logout: () => Promise<void>
+}
+
+export const AuthContext =
+    createContext<AuthContextType | null>(null)
