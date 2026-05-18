@@ -2,7 +2,7 @@ import type { ContactRequest } from "../types/contact";
 
 export async function ContactApi(formData: ContactRequest) {
     try {
-        const response = await fetch("http://localhost:8000/contact", {
+        const response = await fetch("api/contact", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
