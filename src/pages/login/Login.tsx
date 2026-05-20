@@ -38,7 +38,8 @@ export default function Login() {
                 .select('*')
                 .eq('id', user.id)
                 .single()
-
+        console.log(profile.profile_completed)
+        console.log(typeof profile.profile_completed)
         if (!profile) return
 
         if (!profile.profile_completed) {
