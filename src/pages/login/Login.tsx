@@ -41,7 +41,7 @@ export default function Login() {
 
         if (!profile) return
 
-        if (profile.profile_completed === false) {
+        if (!profile.profile_completed) {
             navigate('/profile/setup')
         } else {
             navigate('/')

@@ -30,7 +30,7 @@ export default function ProfileSetup() {
             }
 
             if (data.profile_completed) {
-                navigate('/dashboard')
+                navigate('/')
                 return
             }
 
@@ -69,7 +69,7 @@ export default function ProfileSetup() {
             return
         }
 
-        navigate('/dashboard')
+        navigate('/')
     }
 
     if (loading) {

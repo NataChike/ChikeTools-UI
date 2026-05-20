@@ -1,7 +1,6 @@
 import {
     Routes,
     Route,
-    Navigate,
 } from 'react-router-dom'
 import Login from './pages/login/Login'
 import Home from './pages/home/Home'
@@ -12,6 +11,7 @@ import Contact from './pages/contact/Contact'
 import Signup from './pages/signup/Signup'
 import ForgotPassword from './pages/forgot-password/forgot-password'
 import ResetPassword from './pages/reset-password/reset-password'
+import ProfileSetup from './pages/user_profile_setup/UserProfileSetup'
 
 
 export default function Router() {
@@ -69,7 +69,7 @@ export default function Router() {
 
             <Route
                 path="/profile/setup"
-                element={<Navigate to="/" />
+                element={<ProfileSetup />
                 }
             />
         </Routes>
