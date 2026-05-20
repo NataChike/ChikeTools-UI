@@ -9,7 +9,7 @@ import "./Login.css"
 
 export default function Login() {
     const { login } = useAuth();
-    const navidate = useNavigate();
+    const navigate = useNavigate();
 
     const [email, setEmail] =
         useState('')
@@ -38,14 +38,13 @@ export default function Login() {
                 .select('*')
                 .eq('id', user.id)
                 .single()
-        console.log(profile.profile_completed)
-        console.log(typeof profile.profile_completed)
+
         if (!profile) return
 
-        if (!profile.profile_completed) {
-            navidate('/profile/setup')
+        if (profile.profile_completed === false) {
+            navigate('/profile/setup')
         } else {
-            navidate('/')
+            navigate('/')
         }
     }
 
