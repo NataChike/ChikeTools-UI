@@ -5,7 +5,7 @@ type ToolCardProps = {
     title: string;
     description: string;
     href: string;
-
+    isDisabled: boolean;
     loginRequired?: boolean;
 };
 
@@ -13,6 +13,7 @@ export default function ToolCard({
     title,
     description,
     href,
+    isDisabled,
     loginRequired,
 }: ToolCardProps) {
 
@@ -32,12 +33,15 @@ export default function ToolCard({
                     <p className="card-text">
                         {description}
                     </p>
-                    <a
-                        href={href}
+                    <button
+                        onClick={() => {
+                            window.location.href = href;
+                        }}
                         className="btn btn-primary w-100"
+                        disabled={isDisabled}
                     >
-                        使ってみる
-                    </a>
+                        {isDisabled ? "現在使えません" : "使ってみる"}
+                    </button>
                 </div>
             </div>
         </div>

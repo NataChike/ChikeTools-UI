@@ -9,18 +9,21 @@ export default function MainLayout() {
                     title="DQX | 職人計算機"
                     description="作成物に必要な素材をまとめて計算できるツールです。木工職人とさいほう職人向けの計算機能もあります。"
                     href="/dq10/crafter-calculator/"
+                    isDisabled={false}
                     loginRequired={false}
                 />
                 <ToolCard
                     title="ドライブヒストリー (ドラヒス)"
                     description="ドライブに関する数値を記録できるツールです。月ごとの燃費や走行距離、ガソリンなどの出費を記録できます。"
                     href="/drive-history/"
+                    isDisabled={true}
                     loginRequired={true}
                 />
                 <ToolCard
                     title="ちけのブログ"
                     description="ちけがいろいろな記事を書いていくページ。"
                     href="/blog/"
+                    isDisabled={false}
                     loginRequired={false}
                 />
             </div>
