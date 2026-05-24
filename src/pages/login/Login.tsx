@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Link } from "react-router-dom";
 import { useAuth } from '../../hooks/UseAuth'
 import { supabase } from '../../lib/supabase';
-import { useNavigate }
+import {
+    useNavigate,
+    useSearchParams
+}
     from 'react-router-dom'
 import "./Login.css"
 
@@ -10,6 +13,10 @@ import "./Login.css"
 export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
+
+    const [searchParams] = useSearchParams();
+    const redirect =
+        searchParams.get('redirect') || '/';
 
     const [email, setEmail] =
         useState('')
@@ -44,7 +51,7 @@ export default function Login() {
         if (!profile.profile_completed) {
             navigate('/profile/setup')
         } else {
-            navigate('/')
+            navigate(redirect)
         }
     }
 
