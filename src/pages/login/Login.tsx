@@ -52,9 +52,9 @@ export default function Login() {
         if (!profile.profile_completed) {
             navigate('/profile/setup')
         } else {
-            console.log('redirect', redirect)
-            console.log('before move')
-            debugger;
+            // console.log('redirect', redirect)
+            // console.log('before move')
+            // debugger;
             window.location.href = redirect
         }
     }
