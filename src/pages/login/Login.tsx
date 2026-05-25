@@ -51,7 +51,7 @@ export default function Login() {
         if (!profile.profile_completed) {
             navigate('/profile/setup')
         } else {
-            navigate(redirect)
+            window.location.href = redirect
         }
     }
 
