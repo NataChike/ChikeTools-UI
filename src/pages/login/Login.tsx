@@ -29,7 +29,7 @@ export default function Login() {
             email,
             password
         )
-
+        await supabase.auth.getSession();
         if (error) {
             alert(error.message)
             return
