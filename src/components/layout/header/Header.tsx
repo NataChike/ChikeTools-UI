@@ -42,7 +42,7 @@ export default function Header() {
                     {user ? (
                         <>
                             <span>
-                                ようこそ <strong>{profile?.username}</strong> さん
+                                ようこそ <strong>{profile?.username ?? "名無し"}</strong> さん
                             </span>
 
                             <span
