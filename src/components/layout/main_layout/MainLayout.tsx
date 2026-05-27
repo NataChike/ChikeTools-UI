@@ -16,7 +16,7 @@ export default function MainLayout() {
                     title="ドライブヒストリー (ドラヒス)"
                     description="ドライブに関する数値を記録できるツールです。月ごとの燃費や走行距離、ガソリンなどの出費を記録できます。"
                     href="/drive-history/"
-                    isDisabled={true}
+                    isDisabled={false}
                     loginRequired={true}
                 />
                 <ToolCard
