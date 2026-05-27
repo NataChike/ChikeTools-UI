@@ -7,9 +7,6 @@ import {
     useNavigate,
 } from 'react-router-dom'
 
-import { useAuth }
-    from '../../hooks/UseAuth'
-
 import { supabase }
     from '../../lib/supabase'
 
@@ -17,8 +14,8 @@ export default function ProfileSetup() {
     const navigate =
         useNavigate()
 
-    const { user } =
-        useAuth()
+    const [user, setUser]
+        = useState<any>(null)
 
     const [username, setUsername]
         = useState('')
@@ -29,215 +26,137 @@ export default function ProfileSetup() {
     const [saving, setSaving]
         = useState(false)
 
-    const [
-        sessionReady,
-        setSessionReady,
-    ] = useState(false)
+    const [errorMessage,
+        setErrorMessage]
+        = useState('')
 
-    const [
-        errorMessage,
-        setErrorMessage,
-    ] = useState('')
-
-    /**
-     * メールリンクからの
-     * セッション復元
-     */
     useEffect(() => {
         let mounted = true
 
-        const finishChecking = (
-            ready: boolean,
-            message = ''
-        ) => {
-            if (!mounted) {
-                return
-            }
-
-            setSessionReady(ready)
-            setErrorMessage(message)
-        }
-
-        const searchParams =
-            new URLSearchParams(
-                window.location.search
-            )
-
-        const hashParams =
-            new URLSearchParams(
-                window.location.hash.replace(/^#/, '')
-            )
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange(
-            (event, session) => {
-                if (
-                    session &&
-                    (
-                        event === 'SIGNED_IN' ||
-                        event === 'INITIAL_SESSION'
-                    )
-                ) {
-                    finishChecking(true)
-                }
-            }
-        )
-
-        const initialize = async () => {
-            try {
-                /**
-                 * PKCE対応
-                 */
-                const code =
-                    searchParams.get('code')
-
-                if (code) {
-                    const { error } =
-                        await supabase.auth
-                            .exchangeCodeForSession(code)
-
-                    if (error) {
-                        finishChecking(
-                            false,
-                            error.message
+        const initialize =
+            async () => {
+                try {
+                    const searchParams =
+                        new URLSearchParams(
+                            window.location.search
                         )
-                        setLoading(false)
-                        return
+
+                    /**
+                     * メール認証の code
+                     */
+                    const code =
+                        searchParams.get('code')
+
+                    /**
+                     * PKCE session 復元
+                     */
+                    if (code) {
+                        const { error } =
+                            await supabase.auth
+                                .exchangeCodeForSession(code)
+
+                        if (error) {
+                            setErrorMessage(
+                                error.message
+                            )
+
+                            setLoading(false)
+                            return
+                        }
+
+                        /**
+                         * URL綺麗にする
+                         */
+                        window.history.replaceState(
+                            {},
+                            document.title,
+                            '/profile-setup'
+                        )
                     }
 
-                    window.history.replaceState(
-                        {},
-                        document.title,
-                        '/profile-setup'
-                    )
+                    /**
+                     * user取得
+                     */
+                    const {
+                        data: { user },
+                        error,
+                    } = await supabase.auth
+                        .getUser()
 
-                    finishChecking(true)
-                    return
-                }
-
-                /**
-                 * implicit flow対応
-                 */
-                const accessToken =
-                    hashParams.get('access_token')
-
-                const refreshToken =
-                    hashParams.get('refresh_token')
-
-                if (
-                    accessToken &&
-                    refreshToken
-                ) {
-                    const { error } =
-                        await supabase.auth
-                            .setSession({
-                                access_token:
-                                    accessToken,
-                                refresh_token:
-                                    refreshToken,
-                            })
-
-                    if (error) {
-                        finishChecking(
-                            false,
-                            error.message
+                    if (error || !user) {
+                        setErrorMessage(
+                            '認証セッションを確認できませんでした。'
                         )
 
                         setLoading(false)
                         return
                     }
 
-                    window.history.replaceState(
-                        {},
-                        document.title,
-                        '/profile-setup'
-                    )
+                    if (!mounted) {
+                        return
+                    }
 
-                    finishChecking(true)
-                    return
-                }
+                    setUser(user)
 
-                /**
-                 * 既存セッション確認
-                 */
-                const {
-                    data: { session },
-                } = await supabase.auth
-                    .getSession()
+                    /**
+                     * profile取得
+                     */
+                    const {
+                        data: profile,
+                        error: profileError,
+                    } = await supabase
+                        .from('user_profiles')
+                        .select('*')
+                        .eq('id', user.id)
+                        .single()
 
-                if (session) {
-                    finishChecking(true)
-                } else {
-                    finishChecking(
-                        false,
-                        '認証セッションを確認できませんでした。'
-                    )
+                    if (profileError) {
+                        setErrorMessage(
+                            profileError.message
+                        )
+
+                        setLoading(false)
+                        return
+                    }
+
+                    /**
+                     * 設定済ならTOPへ
+                     */
+                    if (
+                        profile.profile_completed
+                    ) {
+                        navigate('/')
+                        return
+                    }
+
+                    /**
+                     * username初期値
+                     */
+                    if (profile.username) {
+                        setUsername(
+                            profile.username
+                        )
+                    }
+
+                    setLoading(false)
+                } catch (error) {
+                    const message =
+                        error instanceof Error
+                            ? error.message
+                            : 'エラーが発生しました。'
+
+                    setErrorMessage(message)
+
                     setLoading(false)
                 }
-            } catch (error) {
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : '認証確認中にエラーが発生しました。'
-
-                finishChecking(
-                    false,
-                    message
-                )
-
-                setLoading(false)
             }
-        }
 
         initialize()
 
         return () => {
             mounted = false
-            subscription.unsubscribe()
         }
-    }, [])
-
-    /**
-     * プロフィール取得
-     */
-    useEffect(() => {
-        const fetchProfile = async () => {
-            if (!sessionReady || !user) {
-                return
-            }
-
-            const { data, error } =
-                await supabase
-                    .from('user_profiles')
-                    .select('*')
-                    .eq('id', user.id)
-                    .single()
-
-            if (error) {
-                console.log(error)
-                setLoading(false)
-                return
-            }
-
-            if (data.profile_completed) {
-                navigate('/')
-                return
-            }
-
-            if (data.username) {
-                setUsername(data.username)
-            }
-
-            setLoading(false)
-        }
-
-        fetchProfile()
-    }, [
-        sessionReady,
-        user,
-        navigate,
-    ])
+    }, [navigate])
 
     const handleSubmit =
         async () => {
@@ -270,7 +189,7 @@ export default function ProfileSetup() {
                 return
             }
 
-            window.location.href = '/'
+            navigate('/')
         }
 
     if (loading) {
@@ -281,12 +200,12 @@ export default function ProfileSetup() {
         )
     }
 
-    if (!sessionReady) {
+    if (errorMessage) {
         return (
             <div className="auth-container">
                 <div className="card shadow-sm">
                     <div className="card-body p-4 text-center">
-                        <h2 className="mb-3">
+                        <h2>
                             認証確認エラー
                         </h2>
 
