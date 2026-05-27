@@ -69,7 +69,7 @@ export default function ProfileSetup() {
             return
         }
 
-        navigate('/')
+        window.location.href = '/'
     }
 
     if (loading) {
