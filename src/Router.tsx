@@ -12,6 +12,7 @@ import Signup from './pages/signup/Signup'
 import ForgotPassword from './pages/forgot-password/forgot-password'
 import ResetPassword from './pages/reset-password/reset-password'
 import ProfileSetup from './pages/user_profile_setup/UserProfileSetup'
+import Welcome from './pages/welcome/Welcome'
 
 
 export default function Router() {
@@ -71,6 +72,10 @@ export default function Router() {
                 path="/profile-setup"
                 element={<ProfileSetup />
                 }
+            />
+            <Route
+                path="/welcome"
+                element={<Welcome />}
             />
         </Routes>
     )
