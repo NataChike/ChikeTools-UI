@@ -55,6 +55,7 @@ export default function ProfileSetup() {
     }, [user, navigate])
 
     const handleSubmit = async () => {
+
         if (!user) return
 
         if (!username.trim()) {
@@ -62,24 +63,42 @@ export default function ProfileSetup() {
             return
         }
 
-        setSaving(true)
+        try {
 
-        const { error } = await supabase
-            .from('user_profiles')
-            .update({
-                username,
-                profile_completed: true,
-            })
-            .eq('id', user.id)
+            setSaving(true)
 
-        setSaving(false)
+            console.log(user)
 
-        if (error) {
-            alert(error.message)
-            return
+            const {
+                data,
+                error,
+            } = await supabase
+                .from('user_profiles')
+                .upsert({
+                    id: user.id,
+                    username,
+                    profile_completed: true,
+                })
+                .select()
+
+            console.log(data)
+            console.log(error)
+
+            if (error) {
+                alert(error.message)
+                return
+            }
+
+            navigate('/')
+
+        } catch (error) {
+
+            console.log(error)
+
+        } finally {
+
+            setSaving(false)
         }
-
-        navigate('/')
     }
 
     if (loading) {
