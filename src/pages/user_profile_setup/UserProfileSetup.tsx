@@ -1,125 +1,193 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../hooks/UseAuth'
-import { supabase } from '../../lib/supabase'
+import {
+    useEffect,
+    useState,
+} from 'react'
 
+import {
+    useNavigate,
+} from 'react-router-dom'
+
+import { useAuth }
+    from '../../hooks/UseAuth'
+
+import { supabase }
+    from '../../lib/supabase'
 
 export default function ProfileSetup() {
-    const navigate = useNavigate()
 
-    const { user } = useAuth()
+    const navigate =
+        useNavigate()
 
-    const [username, setUsername] = useState('')
-    const [loading, setLoading] = useState(true)
-    const [saving, setSaving] = useState(false)
+    const {
+        user,
+        loading: authLoading,
+    } = useAuth()
+
+    const [username, setUsername]
+        = useState('')
+
+    const [loading, setLoading]
+        = useState(true)
+
+    const [saving, setSaving]
+        = useState(false)
 
     useEffect(() => {
 
-        const fetchProfile = async () => {
+        const fetchProfile =
+            async () => {
 
-            /**
-             * AuthProviderのloading待ち
-             */
-            if (!user) {
-                setLoading(false)
-                return
-            }
+                /**
+                 * Auth復元待ち
+                 */
+                if (authLoading) {
+                    return
+                }
 
-            const { data, error } =
-                await supabase
+                /**
+                 * 未ログイン
+                 */
+                if (!user) {
+                    navigate('/login')
+                    return
+                }
+
+                const {
+                    data,
+                    error,
+                } = await supabase
                     .from('user_profiles')
                     .select('*')
                     .eq('id', user.id)
-                    .single()
+                    .maybeSingle()
 
-            if (error) {
-                console.log(error)
+                if (error) {
+                    console.log(error)
+                    setLoading(false)
+                    return
+                }
+
+                /**
+                 * username反映
+                 */
+                if (data?.username) {
+                    setUsername(
+                        data.username
+                    )
+                }
+
                 setLoading(false)
+            }
+
+        void fetchProfile()
+
+    }, [
+        user,
+        authLoading,
+        navigate,
+    ])
+
+    const handleSubmit =
+        async () => {
+
+            if (!user) {
                 return
             }
 
-            if (data.profile_completed) {
-                navigate('/')
+            if (
+                !username.trim()
+            ) {
+                alert(
+                    'usernameを入力してください'
+                )
                 return
             }
-
-            if (data.username) {
-                setUsername(data.username)
-            }
-
-            setLoading(false)
-        }
-
-        fetchProfile()
-
-    }, [user, navigate])
-
-    const handleSubmit = async () => {
-
-        try {
 
             setSaving(true)
 
-            console.log('start')
-
-            const result =
+            const { error } =
                 await supabase
                     .from('user_profiles')
                     .upsert({
-                        id: user?.id,
+                        id: user.id,
                         username,
                         profile_completed: true,
                     })
 
-            console.log(result)
-
-        } catch (error) {
-
-            console.log(error)
-
-        } finally {
-
-            console.log('finally')
-
             setSaving(false)
-        }
-    }
 
-    if (loading) {
+            if (error) {
+                alert(error.message)
+                return
+            }
+
+            alert(
+                'プロフィールを保存しました'
+            )
+
+            navigate('/')
+        }
+
+    if (
+        loading ||
+        authLoading
+    ) {
         return <p>Loading...</p>
     }
 
     return (
-        <>
-            <div className="auth-container">
-                <div className="card shadow-sm">
-                    <div className="card-body p-4">
-                        <div className='row'>
-                            <h2 className="text-center mb-4">プロフィール設定</h2>
-                            <div className="mb-3">
-                                <label className="form-label">ユーザ名</label>
-                                <input
-                                    className="form-control"
-                                    type="text"
-                                    value={username}
-                                    placeholder='username'
-                                    onChange={(e) =>
-                                        setUsername(e.target.value)
-                                    }
-                                />
-                            </div>
-                            <div className="mb-3">
-                                <button className="btn btn-primary w-100 mt-3" onClick={handleSubmit}
-                                    disabled={saving}>
-                                    {saving
-                                        ? '保存中...'
-                                        : '保存'}
-                                </button>
-                            </div>
+        <div className="auth-container">
+            <div className="card shadow-sm">
+                <div className="card-body p-4">
+
+                    <div className="row">
+
+                        <h2 className="text-center mb-4">
+                            プロフィール設定
+                        </h2>
+
+                        <div className="mb-3">
+
+                            <label className="form-label">
+                                ユーザ名
+                            </label>
+
+                            <input
+                                className="form-control"
+                                type="text"
+                                value={username}
+                                placeholder="username"
+                                onChange={(e) =>
+                                    setUsername(
+                                        e.target.value
+                                    )
+                                }
+                            />
+
                         </div>
+
+                        <div className="mb-3">
+
+                            <button
+                                className="btn btn-primary w-100 mt-3"
+                                onClick={
+                                    handleSubmit
+                                }
+                                disabled={saving}
+                            >
+                                {
+                                    saving
+                                        ? '保存中...'
+                                        : '保存'
+                                }
+                            </button>
+
+                        </div>
+
                     </div>
+
                 </div>
             </div>
-        </>
+        </div>
     )
 }
