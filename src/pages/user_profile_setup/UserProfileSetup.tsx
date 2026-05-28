@@ -56,46 +56,31 @@ export default function ProfileSetup() {
 
     const handleSubmit = async () => {
 
-        if (!user) return
-
-        if (!username.trim()) {
-            alert('usernameを入力してください')
-            return
-        }
-
         try {
 
             setSaving(true)
 
-            console.log(user)
+            console.log('start')
 
-            const {
-                data,
-                error,
-            } = await supabase
-                .from('user_profiles')
-                .upsert({
-                    id: user.id,
-                    username,
-                    profile_completed: true,
-                })
-                .select()
+            const result =
+                await supabase
+                    .from('user_profiles')
+                    .upsert({
+                        id: user?.id,
+                        username,
+                        profile_completed: true,
+                    })
+                    .select()
 
-            console.log(data)
-            console.log(error)
-
-            if (error) {
-                alert(error.message)
-                return
-            }
-
-            navigate('/')
+            console.log(result)
 
         } catch (error) {
 
             console.log(error)
 
         } finally {
+
+            console.log('finally')
 
             setSaving(false)
         }
