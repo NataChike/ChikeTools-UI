@@ -22,6 +22,7 @@ import type {
     UserProfile,
 } from './AuthContextValue'
 
+
 type Props = {
     children: ReactNode
 }
@@ -41,139 +42,6 @@ export const AuthProvider = ({
 
     const [loading, setLoading]
         = useState(true)
-
-    /**
-     * profile取得
-     */
-    const fetchProfile = async (
-        userId: string
-    ) => {
-
-        const {
-            data,
-        } = await supabase
-            .from('user_profiles')
-            .select('*')
-            .eq('id', userId)
-            .maybeSingle()
-
-        setProfile(data ?? null)
-    }
-
-    /**
-     * auth state同期
-     */
-    const applySession = async (
-        session: Session | null
-    ) => {
-
-        setSession(session)
-
-        const currentUser =
-            session?.user ?? null
-
-        setUser(currentUser)
-
-        if (currentUser) {
-            await fetchProfile(
-                currentUser.id
-            )
-        } else {
-            setProfile(null)
-        }
-    }
-
-    useEffect(() => {
-
-        const initialize =
-            async () => {
-
-                /**
-                 * implicit flow
-                 */
-                const hashParams =
-                    new URLSearchParams(
-                        window.location.hash.replace(
-                            /^#/,
-                            ''
-                        )
-                    )
-
-                const accessToken =
-                    hashParams.get(
-                        'access_token'
-                    )
-
-                const refreshToken =
-                    hashParams.get(
-                        'refresh_token'
-                    )
-
-                if (
-                    accessToken &&
-                    refreshToken
-                ) {
-                    await supabase.auth
-                        .setSession({
-                            access_token:
-                                accessToken,
-
-                            refresh_token:
-                                refreshToken,
-                        })
-
-                    /**
-                     * URL cleanup
-                     */
-                    window.history.replaceState(
-                        {},
-                        document.title,
-                        window.location.pathname
-                    )
-                }
-
-                /**
-                 * current session
-                 */
-                const {
-                    data: { session },
-                } = await supabase.auth
-                    .getSession()
-
-                await applySession(
-                    session
-                )
-
-                setLoading(false)
-            }
-
-        void initialize()
-
-        /**
-         * auth監視
-         */
-        const {
-            data: { subscription },
-        } = supabase.auth
-            .onAuthStateChange(
-                async (
-                    _event,
-                    session
-                ) => {
-
-                    await applySession(
-                        session
-                    )
-
-                    setLoading(false)
-                }
-            )
-
-        return () => {
-            subscription.unsubscribe()
-        }
-
-    }, [])
 
     /**
      * login
@@ -218,6 +86,98 @@ export const AuthProvider = ({
             .signOut()
     }
 
+    /**
+     *  password-forgot
+     */
+    const forgotPassword = (
+        email: string
+    ) => {
+        return supabase.auth.resetPasswordForEmail(
+            email,
+            {
+                redirectTo: `${window.location.origin}/reset-password`
+            }
+        )
+    }
+
+    /**
+     * reset-password
+     */
+    const resetPassword = (
+        password: string
+    ) => {
+        return supabase.auth.updateUser(
+            {
+                password: password
+            }
+        )
+    }
+
+    /**
+     * profile取得
+     */
+    const fetchProfile = async (
+        userId: string
+    ) => {
+
+        const {
+            data,
+        } = await supabase
+            .from('user_profiles')
+            .select('*')
+            .eq('id', userId)
+            .maybeSingle()
+
+        setProfile(data ?? null)
+    }
+    useEffect(() => {
+        /**
+         * 初期session取得
+         */
+        supabase.auth
+            .getSession()
+            .then(async ({
+                data: { session },
+            }) => {
+                setSession(session)
+                const currentUser =
+                    session?.user ?? null
+                setUser(currentUser)
+                if (currentUser) {
+                    await fetchProfile(
+                        currentUser.id
+                    )
+                }
+                setLoading(false)
+            })
+
+        /**
+         * auth監視
+         */
+        const {
+            data: { subscription },
+        } = supabase.auth
+            .onAuthStateChange(
+                async (
+                    _event,
+                    session
+                ) => {
+                    setSession(session)
+                    const currentUser = session?.user ?? null
+                    setUser(currentUser)
+                    if (currentUser) {
+                        await fetchProfile(
+                            currentUser.id
+                        )
+                    } else {
+                        setProfile(null)
+                    }
+                }
+            )
+        return () => {
+            subscription.unsubscribe()
+        }
+    }, [])
     return (
         <AuthContext.Provider
             value={{
@@ -228,6 +188,9 @@ export const AuthProvider = ({
                 login,
                 signUp,
                 logout,
+                forgotPassword,
+                resetPassword
+
             }}
         >
             {children}

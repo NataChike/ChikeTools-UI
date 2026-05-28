@@ -1,58 +1,29 @@
 import { useState } from 'react'
 import { Link } from "react-router-dom";
 import { useAuth } from '../../hooks/UseAuth'
-import { supabase } from '../../lib/supabase';
-import {
-    useNavigate,
-    useSearchParams
-}
-    from 'react-router-dom'
 import "./Login.css"
 
 
 export default function Login() {
 
     const { login } = useAuth();
-    const navigate = useNavigate();
-
-    const [searchParams] = useSearchParams();
-    const redirect =
-        searchParams.get('redirect') || '/';
 
     const [email, setEmail] =
         useState('')
 
     const [password, setPassword] =
         useState('')
-
+    const [loading, setLoading]
+        = useState(false)
     const handleLogin = async () => {
-        const { data, error } = await login(
+        const { error } = await login(
             email,
             password
         )
-        await supabase.auth.getSession();
+        setLoading(false)
         if (error) {
             alert(error.message)
             return
-        }
-
-        const user = data.user
-
-        if (!user) return
-
-        const { data: profile } =
-            await supabase
-                .from('user_profiles')
-                .select('*')
-                .eq('id', user.id)
-                .single()
-
-        if (!profile) return
-
-        if (!profile.profile_completed) {
-            navigate('/profile-setup')
-        } else {
-            window.location.href = redirect
         }
     }
 
@@ -88,8 +59,12 @@ export default function Login() {
                                 />
                             </div>
                             <div className="mb-3">
-                                <button className="btn btn-primary w-100 mt-3" onClick={handleLogin}>
-                                    ログイン
+                                <button className="btn btn-primary w-100 mt-3"
+                                    onClick={handleLogin}
+                                    disabled={loading}>
+                                    {loading
+                                        ? 'Loading...'
+                                        : 'ログイン'}
                                 </button>
                             </div>
                             <hr></hr>

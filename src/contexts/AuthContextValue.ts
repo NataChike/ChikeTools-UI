@@ -33,8 +33,20 @@ export type AuthContextType = {
     ) => Promise<AuthResponse>
 
     logout: () => Promise<{
-    error: AuthError | null
-}>
+        error: AuthError | null
+    }>
+
+    forgotPassword: (
+        email: string
+    ) => Promise<{
+        error: AuthError | null
+    }>
+
+    resetPassword: (
+        password: string
+    ) => Promise<{
+        error: AuthError | null
+    }>
 }
 
 export const AuthContext =

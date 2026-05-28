@@ -125,7 +125,7 @@ export default function ProfileSetup() {
                 'プロフィールを保存しました'
             )
 
-            navigate('/')
+            window.location.href = "/"
         }
 
     if (

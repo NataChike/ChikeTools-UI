@@ -2,25 +2,12 @@ import {
     useState,
 } from 'react'
 
-import {
-    Link,
-    useNavigate,
-} from 'react-router-dom'
-
 import { useAuth }
     from '../../hooks/UseAuth'
 
-import { supabase }
-    from '../../lib/supabase'
-
 export default function ResetPassword() {
-
-    const navigate =
-        useNavigate()
-
     const {
-        session,
-        loading: authLoading,
+        resetPassword,
     } = useAuth()
 
     const [password, setPassword]
@@ -36,116 +23,22 @@ export default function ResetPassword() {
 
     const handleUpdatePassword =
         async () => {
+            setLoading(true)
 
-            if (!session) {
-                alert(
-                    'パスワードリセット用セッションがありません。'
+            const { error } =
+                await resetPassword(
+                    password
                 )
+            setLoading(false)
+            if (error) {
+                alert(error.message)
                 return
             }
 
-            if (password.length < 8) {
-                alert(
-                    'パスワードは8文字以上で入力してください。'
-                )
-                return
-            }
-
-            if (
-                password !==
-                confirmPassword
-            ) {
-                alert(
-                    'パスワードが一致しません。'
-                )
-                return
-            }
-
-            try {
-
-                setLoading(true)
-
-                const { error } =
-                    await supabase.auth
-                        .updateUser({
-                            password,
-                        })
-
-                if (error) {
-                    alert(error.message)
-                    return
-                }
-
-                alert(
-                    'パスワードを更新しました。'
-                )
-
-                await supabase.auth
-                    .signOut()
-
-                navigate(
-                    '/login',
-                    {
-                        replace: true,
-                    }
-                )
-
-            } catch (error) {
-
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : 'パスワード更新中にエラーが発生しました。'
-
-                alert(message)
-
-            } finally {
-
-                setLoading(false)
-            }
+            alert(
+                'パスワードリセットしました。'
+            )
         }
-
-    /**
-     * Auth初期化待ち
-     */
-    if (authLoading) {
-        return (
-            <div className="auth-container">
-                <p>Loading...</p>
-            </div>
-        )
-    }
-
-    /**
-     * sessionなし
-     */
-    if (!session) {
-        return (
-            <div className="auth-container">
-                <div className="card shadow-sm">
-                    <div className="card-body p-4 text-center">
-
-                        <h2 className="mb-3">
-                            リセットリンク無効
-                        </h2>
-
-                        <p className="text-muted">
-                            パスワードリセットリンクが無効、
-                            または期限切れです。
-                        </p>
-
-                        <Link
-                            to="/forgot-password"
-                            className="btn btn-primary mt-3"
-                        >
-                            リセットメールを再送信
-                        </Link>
-
-                    </div>
-                </div>
-            </div>
-        )
-    }
 
     return (
         <div className="auth-container">
