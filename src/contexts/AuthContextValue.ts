@@ -5,6 +5,7 @@ import {
 import type {
     AuthResponse,
     AuthTokenResponsePassword,
+    AuthError,
     Session,
     User,
 } from '@supabase/supabase-js'
@@ -31,7 +32,9 @@ export type AuthContextType = {
         password: string
     ) => Promise<AuthResponse>
 
-    logout: () => Promise<void>
+    logout: () => Promise<{
+    error: AuthError | null
+}>
 }
 
 export const AuthContext =
