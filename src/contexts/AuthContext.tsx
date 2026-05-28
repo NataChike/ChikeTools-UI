@@ -58,25 +58,41 @@ export const AuthProvider = ({
         const initializeAuth = async () => {
 
             /**
-             * email confirm の code を取得
+             * hash params
              */
-            const searchParams =
+            const hashParams =
                 new URLSearchParams(
-                    window.location.search
+                    window.location.hash.replace(
+                        /^#/,
+                        ''
+                    )
                 )
 
-            const code =
-                searchParams.get('code')
+            const accessToken =
+                hashParams.get(
+                    'access_token'
+                )
+
+            const refreshToken =
+                hashParams.get(
+                    'refresh_token'
+                )
 
             /**
-             * PKCE session復元
+             * implicit flow session復元
              */
-            if (code) {
+            if (
+                accessToken &&
+                refreshToken
+            ) {
                 const { error } =
                     await supabase.auth
-                        .exchangeCodeForSession(
-                            code
-                        )
+                        .setSession({
+                            access_token:
+                                accessToken,
+                            refresh_token:
+                                refreshToken,
+                        })
 
                 if (error) {
                     console.error(error)
