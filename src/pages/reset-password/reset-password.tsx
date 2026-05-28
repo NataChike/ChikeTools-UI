@@ -1,5 +1,4 @@
 import {
-    useEffect,
     useState,
 } from 'react'
 
@@ -8,12 +7,21 @@ import {
     useNavigate,
 } from 'react-router-dom'
 
+import { useAuth }
+    from '../../hooks/UseAuth'
+
 import { supabase }
     from '../../lib/supabase'
 
 export default function ResetPassword() {
+
     const navigate =
         useNavigate()
+
+    const {
+        session,
+        loading: authLoading,
+    } = useAuth()
 
     const [password, setPassword]
         = useState('')
@@ -26,177 +34,12 @@ export default function ResetPassword() {
     const [loading, setLoading]
         = useState(false)
 
-    const [
-        sessionReady,
-        setSessionReady,
-    ] = useState(false)
-
-    const [
-        checkingSession,
-        setCheckingSession,
-    ] = useState(true)
-
-    const [
-        errorMessage,
-        setErrorMessage,
-    ] = useState('')
-
-    useEffect(() => {
-        let mounted = true
-
-        const finishChecking = (
-            ready: boolean,
-            message = ''
-        ) => {
-            if (!mounted) {
-                return
-            }
-
-            setSessionReady(ready)
-            setErrorMessage(message)
-            setCheckingSession(false)
-        }
-
-        const searchParams =
-            new URLSearchParams(window.location.search)
-        const hashParams =
-            new URLSearchParams(
-                window.location.hash.replace(/^#/, '')
-            )
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange(
-            (event, session) => {
-                if (
-                    session &&
-                    (
-                        event === 'PASSWORD_RECOVERY' ||
-                        event === 'SIGNED_IN' ||
-                        event === 'INITIAL_SESSION'
-                    )
-                ) {
-                    finishChecking(true)
-                }
-            }
-        )
-
-        const initialize = async () => {
-            const urlErrorMessage =
-                searchParams.get('error_description') ||
-                hashParams.get('error_description') ||
-                searchParams.get('error') ||
-                hashParams.get('error') ||
-                ''
-
-            if (urlErrorMessage) {
-                finishChecking(
-                    false,
-                    `パスワードリセットリンクを確認できませんでした: ${urlErrorMessage}`
-                )
-                return
-            }
-
-            try {
-                const code =
-                    searchParams.get('code')
-
-                if (code) {
-                    const { error } =
-                        await supabase.auth
-                            .exchangeCodeForSession(code)
-
-                    if (error) {
-                        finishChecking(false, error.message)
-                        return
-                    }
-
-                    window.history.replaceState(
-                        {},
-                        document.title,
-                        '/reset-password'
-                    )
-                    finishChecking(true)
-                    return
-                }
-
-                const accessToken =
-                    hashParams.get('access_token')
-                const refreshToken =
-                    hashParams.get('refresh_token')
-
-                if (accessToken && refreshToken) {
-                    const { error } =
-                        await supabase.auth
-                            .setSession({
-                                access_token: accessToken,
-                                refresh_token: refreshToken,
-                            })
-
-                    if (error) {
-                        finishChecking(false, error.message)
-                        return
-                    }
-
-                    window.history.replaceState(
-                        {},
-                        document.title,
-                        '/reset-password'
-                    )
-                    finishChecking(true)
-                    return
-                }
-
-                if (accessToken && !refreshToken) {
-                    finishChecking(
-                        false,
-                        'リセットリンクに必要な refresh_token が含まれていません。もう一度リセットメールを送信してください。'
-                    )
-                    return
-                }
-
-                const {
-                    data: { session },
-                    error,
-                } = await supabase.auth.getSession()
-
-                if (error) {
-                    finishChecking(false, error.message)
-                    return
-                }
-
-                if (session) {
-                    finishChecking(true)
-                    return
-                }
-
-                finishChecking(
-                    false,
-                    'パスワードリセットリンクが無効、または有効期限が切れています。もう一度リセットメールを送信してください。'
-                )
-            } catch (error) {
-                const message =
-                    error instanceof Error
-                        ? error.message
-                        : 'パスワードリセットリンクの確認中にエラーが発生しました。'
-
-                finishChecking(false, message)
-            }
-        }
-
-        initialize()
-
-        return () => {
-            mounted = false
-            subscription.unsubscribe()
-        }
-    }, [])
-
     const handleUpdatePassword =
         async () => {
-            if (!sessionReady) {
+
+            if (!session) {
                 alert(
-                    'パスワードリセット用のセッションが確認できません。'
+                    'パスワードリセット用セッションがありません。'
                 )
                 return
             }
@@ -218,9 +61,10 @@ export default function ResetPassword() {
                 return
             }
 
-            setLoading(true)
-
             try {
+
+                setLoading(true)
+
                 const { error } =
                     await supabase.auth
                         .updateUser({
@@ -233,49 +77,70 @@ export default function ResetPassword() {
                 }
 
                 alert(
-                    'パスワードを更新しました。新しいパスワードでログインしてください。'
+                    'パスワードを更新しました。'
                 )
-                await supabase.auth.signOut()
-                navigate('/login', { replace: true })
+
+                await supabase.auth
+                    .signOut()
+
+                navigate(
+                    '/login',
+                    {
+                        replace: true,
+                    }
+                )
+
             } catch (error) {
+
                 const message =
                     error instanceof Error
                         ? error.message
                         : 'パスワード更新中にエラーが発生しました。'
 
                 alert(message)
+
             } finally {
+
                 setLoading(false)
             }
         }
 
-    if (checkingSession) {
+    /**
+     * Auth初期化待ち
+     */
+    if (authLoading) {
         return (
             <div className="auth-container">
-                <p>
-                    Loading...
-                </p>
+                <p>Loading...</p>
             </div>
         )
     }
 
-    if (!sessionReady) {
+    /**
+     * sessionなし
+     */
+    if (!session) {
         return (
             <div className="auth-container">
                 <div className="card shadow-sm">
                     <div className="card-body p-4 text-center">
+
                         <h2 className="mb-3">
-                            リセットリンクを確認できません
+                            リセットリンク無効
                         </h2>
+
                         <p className="text-muted">
-                            {errorMessage}
+                            パスワードリセットリンクが無効、
+                            または期限切れです。
                         </p>
+
                         <Link
                             to="/forgot-password"
                             className="btn btn-primary mt-3"
                         >
                             リセットメールを再送信
                         </Link>
+
                     </div>
                 </div>
             </div>
@@ -286,14 +151,19 @@ export default function ResetPassword() {
         <div className="auth-container">
             <div className="card shadow-sm">
                 <div className="card-body p-4">
+
                     <div className="row">
+
                         <h2 className="text-center mb-4">
                             新しいパスワード
                         </h2>
+
                         <div className="mb-3">
+
                             <label className="form-label">
                                 新しいパスワード
                             </label>
+
                             <input
                                 className="form-control"
                                 type="password"
@@ -305,14 +175,19 @@ export default function ResetPassword() {
                                     )
                                 }
                             />
+
                             <div className="form-text">
                                 8文字以上で入力してください。
                             </div>
+
                         </div>
+
                         <div className="mb-3">
+
                             <label className="form-label">
                                 パスワード確認
                             </label>
+
                             <input
                                 className="form-control"
                                 type="password"
@@ -324,24 +199,27 @@ export default function ResetPassword() {
                                     )
                                 }
                             />
+
                         </div>
+
                         <div className="mb-3">
+
                             <button
                                 className="btn btn-primary w-100 mt-3"
                                 onClick={
                                     handleUpdatePassword
                                 }
-                                disabled={
-                                    loading ||
-                                    !sessionReady
-                                }
+                                disabled={loading}
                             >
                                 {loading
                                     ? 'Updating...'
                                     : '更新'}
                             </button>
+
                         </div>
+
                     </div>
+
                 </div>
             </div>
         </div>
