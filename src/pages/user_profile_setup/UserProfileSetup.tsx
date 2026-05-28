@@ -14,14 +14,23 @@ export default function ProfileSetup() {
     const [saving, setSaving] = useState(false)
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            if (!user) return
 
-            const { data, error } = await supabase
-                .from('user_profiles')
-                .select('*')
-                .eq('id', user.id)
-                .single()
+        const fetchProfile = async () => {
+
+            /**
+             * AuthProviderのloading待ち
+             */
+            if (!user) {
+                setLoading(false)
+                return
+            }
+
+            const { data, error } =
+                await supabase
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .single()
 
             if (error) {
                 console.log(error)
@@ -42,6 +51,7 @@ export default function ProfileSetup() {
         }
 
         fetchProfile()
+
     }, [user, navigate])
 
     const handleSubmit = async () => {

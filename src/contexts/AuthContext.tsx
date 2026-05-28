@@ -34,6 +34,7 @@ export const AuthProvider = ({
         useState(true)
 
     useEffect(() => {
+
         const fetchProfile = async (
             userId: string
         ) => {
@@ -54,41 +55,89 @@ export const AuthProvider = ({
             setProfile(null)
         }
 
-        const getSession = async () => {
+        const initializeAuth = async () => {
+
+            /**
+             * email confirm の code を取得
+             */
+            const searchParams =
+                new URLSearchParams(
+                    window.location.search
+                )
+
+            const code =
+                searchParams.get('code')
+
+            /**
+             * PKCE session復元
+             */
+            if (code) {
+                const { error } =
+                    await supabase.auth
+                        .exchangeCodeForSession(
+                            code
+                        )
+
+                if (error) {
+                    console.error(error)
+                }
+
+                /**
+                 * URLを綺麗にする
+                 */
+                window.history.replaceState(
+                    {},
+                    document.title,
+                    window.location.pathname
+                )
+            }
+
+            /**
+             * session取得
+             */
             const {
                 data: { session },
-            } = await supabase.auth.getSession()
+            } = await supabase.auth
+                .getSession()
 
             setSession(session)
             setUser(session?.user ?? null)
+
             if (session?.user) {
-                void fetchProfile(session.user.id)
+                await fetchProfile(
+                    session.user.id
+                )
             }
 
             setLoading(false)
         }
 
-        getSession()
+        void initializeAuth()
 
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
+            async (_event, session) => {
+
                 setSession(session)
                 setUser(session?.user ?? null)
+
                 if (session?.user) {
-                    setTimeout(() => {
-                        void fetchProfile(session.user.id)
-                    }, 0)
+                    await fetchProfile(
+                        session.user.id
+                    )
                 } else {
                     setProfile(null)
                 }
+
                 setLoading(false)
             }
         )
+
         return () => {
             subscription.unsubscribe()
         }
+
     }, [])
 
     const login = async (
