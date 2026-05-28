@@ -73,7 +73,7 @@ export const AuthProvider = ({
 
                 options: {
                     emailRedirectTo:
-                        'https://chiketools.com/welcome',
+                        'https://chiketools.com/profile-setup',
                 },
             })
     }
