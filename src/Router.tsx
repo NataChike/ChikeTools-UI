@@ -68,7 +68,7 @@ export default function Router() {
             />
 
             <Route
-                path="/profile/setup"
+                path="/profile-setup"
                 element={<ProfileSetup />
                 }
             />
