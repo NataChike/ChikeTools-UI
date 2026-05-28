@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from '../../hooks/UseAuth'
 import "./Login.css"
 
 
 export default function Login() {
-
+    const navigate = useNavigate();
+    
     const { login } = useAuth();
 
     const [email, setEmail] =
@@ -25,6 +26,7 @@ export default function Login() {
             alert(error.message)
             return
         }
+        navigate("/");
     }
 
 
