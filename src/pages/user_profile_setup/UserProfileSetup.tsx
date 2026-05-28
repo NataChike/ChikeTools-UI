@@ -70,7 +70,6 @@ export default function ProfileSetup() {
                         username,
                         profile_completed: true,
                     })
-                    .select()
 
             console.log(result)
 
