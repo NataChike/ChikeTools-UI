@@ -83,7 +83,7 @@ export default function ProfileSetup() {
                         window.history.replaceState(
                             {},
                             document.title,
-                            '/profile-setup'
+                            '/profile/setup'
                         )
                     }
 
@@ -123,7 +123,7 @@ export default function ProfileSetup() {
                         window.history.replaceState(
                             {},
                             document.title,
-                            '/profile-setup'
+                            '/profile/setup'
                         )
                     }
 
