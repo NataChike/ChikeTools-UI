@@ -46,17 +46,34 @@ export const AuthProvider = ({
     /**
      * login
      */
-    const login = (
+    const login = async (
         email: string,
         password: string
     ) => {
+        const result =
+            await supabase.auth
+                .signInWithPassword({
+                    email,
+                    password,
+                })
+        const session =
+            result.data.session
 
-        return supabase.auth
-            .signInWithPassword({
-                email,
-                password,
-            })
+        const currentUser =
+            session?.user ?? null
+
+        if (session) {
+            setSession(session)
+        }
+
+        if (currentUser) {
+            setUser(currentUser)
+            await fetchProfile(currentUser.id)
+        }
+
+        return result
     }
+
 
     /**
      * signup
@@ -130,54 +147,54 @@ export const AuthProvider = ({
 
         setProfile(data ?? null)
     }
-    useEffect(() => {
-        /**
-         * 初期session取得
-         */
-        supabase.auth
-            .getSession()
-            .then(async ({
-                data: { session },
-            }) => {
-                setSession(session)
-                const currentUser =
-                    session?.user ?? null
-                setUser(currentUser)
-                if (currentUser) {
-                    await fetchProfile(
-                        currentUser.id
-                    )
-                }
-                setLoading(false)
-            })
+    // useEffect(() => {
+    //     /**
+    //      * 初期session取得
+    //      */
+    //     supabase.auth
+    //         .getSession()
+    //         .then(async ({
+    //             data: { session },
+    //         }) => {
+    //             setSession(session)
+    //             const currentUser =
+    //                 session?.user ?? null
+    //             setUser(currentUser)
+    //             if (currentUser) {
+    //                 await fetchProfile(
+    //                     currentUser.id
+    //                 )
+    //             }
+    //             setLoading(false)
+    //         })
 
-        /**
-         * auth監視
-         */
-        const {
-            data: { subscription },
-        } = supabase.auth
-            .onAuthStateChange(
-                async (
-                    _event,
-                    session
-                ) => {
-                    setSession(session)
-                    const currentUser = session?.user ?? null
-                    setUser(currentUser)
-                    if (currentUser) {
-                        await fetchProfile(
-                            currentUser.id
-                        )
-                    } else {
-                        setProfile(null)
-                    }
-                }
-            )
-        return () => {
-            subscription.unsubscribe()
-        }
-    }, [])
+    //     /**
+    //      * auth監視
+    //      */
+    //     const {
+    //         data: { subscription },
+    //     } = supabase.auth
+    //         .onAuthStateChange(
+    //             async (
+    //                 _event,
+    //                 session
+    //             ) => {
+    //                 setSession(session)
+    //                 const currentUser = session?.user ?? null
+    //                 setUser(currentUser)
+    //                 if (currentUser) {
+    //                     await fetchProfile(
+    //                         currentUser.id
+    //                     )
+    //                 } else {
+    //                     setProfile(null)
+    //                 }
+    //             }
+    //         )
+    //     return () => {
+    //         subscription.unsubscribe()
+    //     }
+    // }, [])
     return (
         <AuthContext.Provider
             value={{
