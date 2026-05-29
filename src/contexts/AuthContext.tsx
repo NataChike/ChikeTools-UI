@@ -89,7 +89,7 @@ export const AuthProvider = ({
                 password,
                 options: {
                     emailRedirectTo:
-                        'https://chiketools.com/auth/callback',
+                        'https://chiketools.com/auth-callback',
                     data: {
                         username
                     }

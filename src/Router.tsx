@@ -74,7 +74,7 @@ export default function Router() {
                 }
             />
             <Route
-                path="/auth/callback"
+                path="/auth-callback"
                 element={<Callback />}
             />
         </Routes>
