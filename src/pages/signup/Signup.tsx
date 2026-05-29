@@ -62,9 +62,9 @@ export default function Signup() {
                                 <label className="form-label">メールアドレス</label>
                                 <input
                                     className="form-control"
-                                    type="text"
-                                    value={username}
-                                    placeholder='username'
+                                    type="email"
+                                    value={email}
+                                    placeholder='example@mail.com'
                                     onChange={(e) =>
                                         setEmail(e.target.value)
                                     }
