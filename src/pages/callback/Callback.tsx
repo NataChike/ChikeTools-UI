@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 import { supabase } from '../../lib/supabase'
 
-export default function AuthCallback() {
+export default function Callback() {
 
     useEffect(() => {
         const saveProfile = async () => {
