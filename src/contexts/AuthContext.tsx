@@ -1,5 +1,4 @@
 import {
-    useEffect,
     useState,
 } from 'react'
 
@@ -40,7 +39,7 @@ export const AuthProvider = ({
     const [session, setSession]
         = useState<Session | null>(null)
 
-    const [loading, setLoading]
+    const [loading]
         = useState(true)
 
     /**
