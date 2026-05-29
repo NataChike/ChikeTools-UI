@@ -20,7 +20,6 @@ export default function ProfileSetup() {
 
     const {
         user,
-        loading: authLoading,
     } = useAuth()
 
     const [username, setUsername]
@@ -36,14 +35,6 @@ export default function ProfileSetup() {
 
         const fetchProfile =
             async () => {
-
-                /**
-                 * Auth復元待ち
-                 */
-                if (authLoading) {
-                    return
-                }
-
                 /**
                  * 未ログイン
                  */
@@ -83,7 +74,6 @@ export default function ProfileSetup() {
 
     }, [
         user,
-        authLoading,
         navigate,
     ])
 
@@ -128,10 +118,7 @@ export default function ProfileSetup() {
             window.location.href = "/"
         }
 
-    if (
-        loading ||
-        authLoading
-    ) {
+    if (loading) {
         return <p>Loading...</p>
     }
 
