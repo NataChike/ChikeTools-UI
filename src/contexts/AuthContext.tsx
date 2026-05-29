@@ -90,7 +90,7 @@ export const AuthProvider = ({
                 password,
                 options: {
                     emailRedirectTo:
-                        'https://chiketools.com/profile-setup',
+                        'https://chiketools.com/auth/callback',
                     data: {
                         username
                     }
@@ -139,104 +139,21 @@ export const AuthProvider = ({
     const fetchProfile = async (
         user: User
     ) => {
-        /**
-         * 既存profile確認
-         */
-        const {
-            data,
-        } = await supabase
-            .from('user_profiles')
-            .select('*')
-            .eq('id', user.id)
-            .maybeSingle()
 
-        /**
-         * profile未作成
-         */
-        if (!data) {
-
-            const username =
-                user.user_metadata.username ?? ''
-
-            /**
-             * profile作成
-             */
-            const {
-                data: insertedProfile,
-            } = await supabase
+        const { data, error } =
+            await supabase
                 .from('user_profiles')
-                .insert({
-                    id: user.id,
-                    username,
-                    profile_completed: !!username,
-                })
-                .select()
-                .single()
+                .select('*')
+                .eq('id', user.id)
+                .maybeSingle()
 
-            setProfile(insertedProfile)
+        if (error) {
+            console.error(error)
             return
         }
 
-        /**
-         * 既存profile
-         */
         setProfile(data)
     }
-    useEffect(() => {
-
-        /**
-         * 初期session取得
-         */
-        supabase.auth
-            .getSession()
-            .then(async ({
-                data: { session },
-            }) => {
-
-                setSession(session)
-
-                const currentUser =
-                    session?.user ?? null
-
-                setUser(currentUser)
-
-                if (currentUser) {
-                    await fetchProfile(currentUser)
-                }
-            })
-
-        /**
-         * auth監視
-         */
-        const {
-            data: { subscription },
-        } = supabase.auth
-            .onAuthStateChange(
-                async (
-                    _event,
-                    session
-                ) => {
-
-                    setSession(session)
-
-                    const currentUser =
-                        session?.user ?? null
-
-                    setUser(currentUser)
-
-                    if (currentUser) {
-                        await fetchProfile(currentUser)
-                    } else {
-                        setProfile(null)
-                    }
-                }
-            )
-
-        return () => {
-            subscription.unsubscribe()
-        }
-
-    }, [])
     return (
         <AuthContext.Provider
             value={{

@@ -11,8 +11,8 @@ import Contact from './pages/contact/Contact'
 import Signup from './pages/signup/Signup'
 import ForgotPassword from './pages/forgot-password/forgot-password'
 import ResetPassword from './pages/reset-password/reset-password'
+import Callback from './pages/callback/Callback'
 import ProfileSetup from './pages/user_profile_setup/UserProfileSetup'
-import Welcome from './pages/welcome/Welcome'
 
 
 export default function Router() {
@@ -74,8 +74,8 @@ export default function Router() {
                 }
             />
             <Route
-                path="/welcome"
-                element={<Welcome />}
+                path="/auth/callback"
+                element={<Callback />}
             />
         </Routes>
     )
