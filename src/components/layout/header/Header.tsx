@@ -16,6 +16,13 @@ export default function Header() {
 
     const handleLogout = async () => {
         await logout()
+        Object.keys(localStorage)
+            .forEach((key) => {
+
+                if (key.startsWith('sb-')) {
+                    localStorage.removeItem(key)
+                }
+            })
         window.location.href = '/'
     }
     return (

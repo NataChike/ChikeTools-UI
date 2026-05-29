@@ -172,7 +172,6 @@ export const AuthProvider = ({
                     } else {
                         setProfile(null)
                     }
-                    setLoading(false)
                 }
             )
         return () => {
