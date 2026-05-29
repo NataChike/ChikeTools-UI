@@ -28,6 +28,7 @@ export type AuthContextType = {
     ) => Promise<AuthTokenResponsePassword>
 
     signUp: (
+        username: string,
         email: string,
         password: string
     ) => Promise<AuthResponse>

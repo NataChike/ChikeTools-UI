@@ -7,7 +7,8 @@ import "./Signup.css";
 
 export default function Signup() {
     const { signUp } = useAuth()
-
+    const [username, setUsername]
+        = useState('')
     const [email, setEmail]
         = useState('')
 
@@ -22,10 +23,10 @@ export default function Signup() {
 
         const { error } =
             await signUp(
+                username,
                 email,
-                password
+                password,
             )
-
         setLoading(false)
 
         if (error) {
@@ -46,12 +47,24 @@ export default function Signup() {
                         <div className='row'>
                             <h2 className="text-center mb-4">新規登録</h2>
                             <div className="mb-3">
+                                <label className="form-label">表示名</label>
+                                <input
+                                    className="form-control"
+                                    type="text"
+                                    value={username}
+                                    placeholder='username'
+                                    onChange={(e) =>
+                                        setUsername(e.target.value)
+                                    }
+                                />
+                            </div>
+                            <div className="mb-3">
                                 <label className="form-label">メールアドレス</label>
                                 <input
                                     className="form-control"
-                                    type="email"
-                                    value={email}
-                                    placeholder='example@email.com'
+                                    type="text"
+                                    value={username}
+                                    placeholder='username'
                                     onChange={(e) =>
                                         setEmail(e.target.value)
                                     }
