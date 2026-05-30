@@ -1,30 +1,55 @@
 import { useEffect } from 'react'
 
-import { supabase } from '../../lib/supabase'
+import { supabase }
+    from '../../lib/supabase'
 
 export default function Callback() {
 
     useEffect(() => {
-        const saveProfile = async () => {
-            const {
-                data: { session },
-            } = await supabase.auth.getSession()
 
-            if (!session) return
+        const {
+            data: { subscription }
+        } =
+            supabase.auth.onAuthStateChange(
+                async (
+                    event,
+                    session
+                ) => {
 
-            const user = session.user
+                    if (
+                        event !== 'SIGNED_IN'
+                        || !session
+                    ) {
+                        return
+                    }
 
-            await supabase.from('user_profiles')
-                    .upsert({
-                        id: user.id,
-                        username: user.user_metadata.username,
-                    })
+                    const user =
+                        session.user
 
-            window.location.href = '/'
+                    const { error } =
+                        await supabase
+                            .from('user_profiles')
+                            .upsert({
+                                id: user.id,
+                                username:
+                                    user.user_metadata.username,
+                            })
+
+                    if (error) {
+                        console.error(error)
+                        return
+                    }
+
+                    window.location.replace('/')
+                }
+            )
+
+        return () => {
+            subscription.unsubscribe()
         }
 
-        saveProfile()
     }, [])
 
     return <div>認証中...</div>
 }
+

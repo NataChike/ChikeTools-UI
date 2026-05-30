@@ -1,6 +1,12 @@
 import {
+    useEffect,
     useState,
 } from 'react'
+
+import type {
+    Session,
+    User,
+} from '@supabase/supabase-js'
 
 import { supabase }
     from '../lib/supabase'
@@ -13,14 +19,8 @@ import type {
 } from 'react'
 
 import type {
-    Session,
-    User,
-} from '@supabase/supabase-js'
-
-import type {
     UserProfile,
 } from './AuthContextValue'
-
 
 type Props = {
     children: ReactNode
@@ -30,6 +30,9 @@ export const AuthProvider = ({
     children,
 }: Props) => {
 
+    /**
+     * state
+     */
     const [user, setUser]
         = useState<User | null>(null)
 
@@ -39,98 +42,8 @@ export const AuthProvider = ({
     const [session, setSession]
         = useState<Session | null>(null)
 
-    const [loading]
+    const [loading, setLoading]
         = useState(true)
-
-    /**
-     * login
-     */
-    const login = async (
-        email: string,
-        password: string
-    ) => {
-        const result =
-            await supabase.auth
-                .signInWithPassword({
-                    email,
-                    password,
-                })
-        const session =
-            result.data.session
-
-        const currentUser =
-            session?.user ?? null
-
-        if (session) {
-            setSession(session)
-        }
-
-        if (currentUser) {
-            setUser(currentUser)
-            await fetchProfile(currentUser)
-        }
-
-        return result
-    }
-
-
-    /**
-     * signup
-     */
-    const signUp = (
-        username: string,
-        email: string,
-        password: string,
-    ) => {
-
-        return supabase.auth
-            .signUp({
-                email,
-                password,
-                options: {
-                    emailRedirectTo:
-                        'https://chiketools.com/auth-callback',
-                    data: {
-                        username
-                    }
-                },
-            })
-    }
-
-    /**
-     * logout
-     */
-    const logout = () => {
-        return supabase.auth
-            .signOut()
-    }
-
-    /**
-     *  password-forgot
-     */
-    const forgotPassword = (
-        email: string
-    ) => {
-        return supabase.auth.resetPasswordForEmail(
-            email,
-            {
-                redirectTo: `${window.location.origin}/reset-password`
-            }
-        )
-    }
-
-    /**
-     * reset-password
-     */
-    const resetPassword = (
-        password: string
-    ) => {
-        return supabase.auth.updateUser(
-            {
-                password: password
-            }
-        )
-    }
 
     /**
      * profile取得
@@ -139,7 +52,10 @@ export const AuthProvider = ({
         user: User
     ) => {
 
-        const { data, error } =
+        const {
+            data,
+            error
+        } =
             await supabase
                 .from('user_profiles')
                 .select('*')
@@ -153,22 +69,175 @@ export const AuthProvider = ({
 
         setProfile(data)
     }
+
+    /**
+     * sessionをReact stateへ反映
+     */
+    const applySession = async (
+        session: Session | null
+    ) => {
+
+        setSession(session)
+
+        const currentUser =
+            session?.user ?? null
+
+        setUser(currentUser)
+
+        if (currentUser) {
+            await fetchProfile(currentUser)
+        } else {
+            setProfile(null)
+        }
+    }
+
+    /**
+     * 初回session復元
+     * + auth監視
+     */
+    useEffect(() => {
+
+        /**
+         * 初回ロード時
+         */
+        const initialize = async () => {
+
+            const {
+                data: { session }
+            } =
+                await supabase.auth.getSession()
+
+            await applySession(session)
+
+            setLoading(false)
+        }
+
+        initialize()
+
+        /**
+         * auth状態監視
+         */
+        const {
+            data: { subscription }
+        } =
+            supabase.auth.onAuthStateChange(
+                async (
+                    _event,
+                    session
+                ) => {
+
+                    await applySession(session)
+
+                    setLoading(false)
+                }
+            )
+
+        return () => {
+            subscription.unsubscribe()
+        }
+
+    }, [])
+
+    /**
+     * login
+     */
+    const login = async (
+        email: string,
+        password: string
+    ) => {
+
+        return await supabase.auth
+            .signInWithPassword({
+                email,
+                password,
+            })
+    }
+
+    /**
+     * signup
+     */
+    const signUp = async (
+        username: string,
+        email: string,
+        password: string,
+    ) => {
+
+        return await supabase.auth
+            .signUp({
+                email,
+                password,
+                options: {
+
+                    emailRedirectTo:
+                        'https://chiketools.com/auth-callback',
+
+                    data: {
+                        username
+                    }
+                },
+            })
+    }
+
+    /**
+     * logout
+     */
+    const logout = async () => {
+        return await supabase.auth.signOut()
+    }
+
+    /**
+     * パスワードリセットメール
+     */
+    const forgotPassword = (
+        email: string
+    ) => {
+
+        return supabase.auth
+            .resetPasswordForEmail(
+                email,
+                {
+                    redirectTo:
+                        `${window.location.origin}/reset-password`
+                }
+            )
+    }
+
+    /**
+     * パスワード更新
+     */
+    const resetPassword = (
+        password: string
+    ) => {
+
+        return supabase.auth.updateUser({
+            password
+        })
+    }
+
     return (
         <AuthContext.Provider
             value={{
+
+                /**
+                 * state
+                 */
                 user,
                 profile,
                 session,
                 loading,
+
+                /**
+                 * auth methods
+                 */
                 login,
                 signUp,
                 logout,
                 forgotPassword,
-                resetPassword
-
+                resetPassword,
             }}
         >
             {children}
         </AuthContext.Provider>
     )
 }
+
