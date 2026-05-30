@@ -1,4 +1,5 @@
 import {
+    useEffect,
     useState,
 } from 'react'
 
@@ -32,110 +33,110 @@ export const AuthProvider = ({
     /**
      * state
      */
-    const [user]
+    const [user, setUser]
         = useState<User | null>(null)
 
-    const [profile]
+    const [profile, setProfile]
         = useState<UserProfile | null>(null)
 
-    const [session]
+    const [session, setSession]
         = useState<Session | null>(null)
 
-    const [loading]
+    const [loading, setLoading]
         = useState(true)
 
     /**
      * profile取得
      */
-    // const fetchProfile = async (
-    //     user: User
-    // ) => {
+    const fetchProfile = async (
+        user: User
+    ) => {
 
-    //     const {
-    //         data,
-    //         error
-    //     } =
-    //         await supabase
-    //             .from('user_profiles')
-    //             .select('*')
-    //             .eq('id', user.id)
-    //             .maybeSingle()
+        const {
+            data,
+            error
+        } =
+            await supabase
+                .from('user_profiles')
+                .select('*')
+                .eq('id', user.id)
+                .maybeSingle()
 
-    //     if (error) {
-    //         console.error(error)
-    //         return
-    //     }
+        if (error) {
+            console.error(error)
+            return
+        }
 
-    //     setProfile(data)
-    // }
+        setProfile(data)
+    }
 
     /**
      * sessionをReact stateへ反映
      */
-    // const applySession = async (
-    //     session: Session | null
-    // ) => {
+    const applySession = async (
+        session: Session | null
+    ) => {
 
-    //     setSession(session)
+        setSession(session)
 
-    //     const currentUser =
-    //         session?.user ?? null
+        const currentUser =
+            session?.user ?? null
 
-    //     setUser(currentUser)
+        setUser(currentUser)
 
-    //     if (currentUser) {
-    //         await fetchProfile(currentUser)
-    //     } else {
-    //         setProfile(null)
-    //     }
-    // }
+        if (currentUser) {
+            await fetchProfile(currentUser)
+        } else {
+            setProfile(null)
+        }
+    }
 
     /**
      * 初回session復元
      * + auth監視
      */
-    // useEffect(() => {
+    useEffect(() => {
 
     //     /**
     //      * 初回ロード時
     //      */
-    //     const initialize = async () => {
+        const initialize = async () => {
 
-    //         const {
-    //             data: { session }
-    //         } =
-    //             await supabase.auth.getSession()
+            const {
+                data: { session }
+            } =
+                await supabase.auth.getSession()
 
-    //         await applySession(session)
+            await applySession(session)
 
-    //         setLoading(false)
-    //     }
+            setLoading(false)
+        }
 
-    //     initialize()
+        initialize()
 
     //     /**
     //      * auth状態監視
     //      */
-    //     const {
-    //         data: { subscription }
-    //     } =
-    //         supabase.auth.onAuthStateChange(
-    //             async (
-    //                 _event,
-    //                 session
-    //             ) => {
+        const {
+            data: { subscription }
+        } =
+            supabase.auth.onAuthStateChange(
+                async (
+                    _event,
+                    session
+                ) => {
 
-    //                 await applySession(session)
+                    await applySession(session)
 
-    //                 setLoading(false)
-    //             }
-    //         )
+                    setLoading(false)
+                }
+            )
 
-    //     return () => {
-    //         subscription.unsubscribe()
-    //     }
+        return () => {
+            subscription.unsubscribe()
+        }
 
-    // }, [])
+    }, [])
 
     /**
      * login
