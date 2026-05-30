@@ -158,7 +158,7 @@ export const AuthProvider = ({
                         if (!data) {
                             await supabase
                                 .from('user_profiles')
-                                .insert({
+                                .upsert({
                                     id: user.id,
                                     username: user.user_metadata.username,
                                 })
