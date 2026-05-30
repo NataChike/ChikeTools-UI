@@ -35,12 +35,14 @@ export const AuthProvider = ({ children }: Props) => {
 
     /** sessionをReact stateへ反映 */
     const applySession = async (session: Session | null) => {
+        setLoading(true)
         setSession(session)
         const currentUser = session?.user ?? null
         setUser(currentUser)
         console.log(user)
         if (currentUser) await fetchProfile(currentUser)
         else setProfile(null)
+        setLoading(false)
     }
 
     /** 画面ロード時にセッション取得 + 認証状態の監視登録 */
@@ -58,6 +60,7 @@ export const AuthProvider = ({ children }: Props) => {
         // 認証状態の監視登録
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
+                setLoading(true)
                 const currentUser = session?.user ?? null
 
                 if (_event === 'SIGNED_IN' && currentUser) {
