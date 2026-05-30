@@ -62,23 +62,27 @@ export const AuthProvider = ({ children }: Props) => {
 
                 if (_event === 'SIGNED_IN' && currentUser) {
                     // まず profile を取得
-                    const { data: existingProfile } = await supabase
+                    const { data: existingProfile, error } = await supabase
                         .from('user_profiles')
                         .select('*')
                         .eq('id', currentUser.id)
                         .maybeSingle()
+                    if (error) {
+                        console.error('fetch existing profile error', error);
+                    } else if (existingProfile?.username == null) {
+                        // username が null の場合のみ update
+                        const { error: updateError } = await supabase
+                            .from('user_profiles')
+                            .update({ username: currentUser.user_metadata?.username ?? null })
+                            .eq('id', currentUser.id);
 
-                    // profile が存在しない場合だけ作成
-                    if (!existingProfile) {
-                        console.log("ユーザいないよ")
-                        await supabase.from('user_profiles').insert({
-                            id: currentUser.id,
-                            username: currentUser.user_metadata?.username ?? null
-                        })
+                        if (updateError) {
+                            console.error('update username error', updateError);
+                        }
                     }
+                    await applySession(session)
+                    setLoading(false)
                 }
-                await applySession(session)
-                setLoading(false)
             }
         )
 
