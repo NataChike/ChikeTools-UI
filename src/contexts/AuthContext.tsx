@@ -58,14 +58,23 @@ export const AuthProvider = ({ children }: Props) => {
         // 認証状態の監視登録
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
-                console.log("event", _event)
-                console.log("session", session)
-                if (session?.user) {
-                    // ユーザーが SIGNED_IN している場合は upsert
-                    await supabase.from('user_profiles').upsert({
-                        id: session.user.id,
-                        username: session.user.user_metadata?.username ?? null
-                    })
+                const currentUser = session?.user ?? null
+
+                if (_event === 'SIGNED_IN' && currentUser) {
+                    // まず profile を取得
+                    const { data: existingProfile } = await supabase
+                        .from('user_profiles')
+                        .select('*')
+                        .eq('id', currentUser.id)
+                        .maybeSingle()
+
+                    // profile が存在しない場合だけ作成
+                    if (!existingProfile) {
+                        await supabase.from('user_profiles').insert({
+                            id: currentUser.id,
+                            username: currentUser.user_metadata?.username ?? null
+                        })
+                    }
                 }
                 await applySession(session)
                 setLoading(false)
