@@ -70,6 +70,7 @@ export const AuthProvider = ({ children }: Props) => {
 
                     // profile が存在しない場合だけ作成
                     if (!existingProfile) {
+                        console.log("ユーザいないよ")
                         await supabase.from('user_profiles').insert({
                             id: currentUser.id,
                             username: currentUser.user_metadata?.username ?? null
