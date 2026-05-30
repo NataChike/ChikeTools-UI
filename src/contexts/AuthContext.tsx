@@ -55,7 +55,7 @@ export const AuthProvider = ({
         try {
 
             console.log("fetchProfile start")
-
+            console.log("user id", user.id)
             const result =
                 await supabase
                     .from('user_profiles')
@@ -105,6 +105,7 @@ export const AuthProvider = ({
 
         if (currentUser) {
             console.log("callFetchProfile")
+            console.log("currentuser id", currentUser.id)
             await fetchProfile(currentUser)
         } else {
             setProfile(null)
