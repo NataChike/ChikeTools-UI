@@ -46,6 +46,8 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         const initialize = async () => {
             const { data: { session } } = await supabase.auth.getSession()
+            console.log("initialize session")
+            console.log(session)
             await applySession(session)
             setLoading(false)
         }
@@ -54,6 +56,8 @@ export const AuthProvider = ({ children }: Props) => {
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
+                console.log("event", _event)
+                console.log("session", session)
                 if (session?.user) {
                     // ユーザーが SIGNED_IN している場合は upsert
                     await supabase.from('user_profiles').upsert({
