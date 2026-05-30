@@ -66,7 +66,7 @@ export const AuthProvider = ({
             console.error(error)
             return
         }
-
+        console.log("setProfile")
         setProfile(data)
     }
 
@@ -81,10 +81,11 @@ export const AuthProvider = ({
 
         const currentUser =
             session?.user ?? null
-
+        console.log("setUser")
         setUser(currentUser)
 
         if (currentUser) {
+            console.log("callFetchProfile")
             await fetchProfile(currentUser)
         } else {
             setProfile(null)

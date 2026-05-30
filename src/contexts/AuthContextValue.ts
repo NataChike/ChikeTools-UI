@@ -13,7 +13,6 @@ import type {
 export type UserProfile = {
     id: string
     username: string
-    profile_completed: boolean
 }
 
 export type AuthContextType = {
