@@ -52,24 +52,41 @@ export const AuthProvider = ({
         user: User
     ) => {
 
-        const {
-            data,
-            error
-        } =
-            await supabase
-                .from('user_profiles')
-                .select('*')
-                .eq('id', user.id)
-                .maybeSingle()
-        console.log('profile data', data)
-        console.log('profile error', error)
+        try {
 
-        if (error) {
-            console.error(error)
-            return
+            console.log("fetchProfile start")
+
+            const result =
+                await supabase
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .maybeSingle()
+
+            console.log("fetchProfile result")
+            console.log(result)
+
+            const {
+                data,
+                error
+            } = result
+
+            console.log("profile data", data)
+            console.log("profile error", error)
+
+            if (error) {
+                console.error(error)
+                return
+            }
+
+            console.log("setProfile")
+            setProfile(data)
+
+        } catch (e) {
+
+            console.error("fetchProfile exception", e)
+
         }
-        console.log("setProfile")
-        setProfile(data)
     }
 
     /**
