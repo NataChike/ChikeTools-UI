@@ -60,8 +60,7 @@ export const AuthProvider = ({
                 await supabase
                     .from('user_profiles')
                     .select('*')
-                    .eq('id', user.id)
-                    .maybeSingle()
+                    .limit(1)
 
             console.log("fetchProfile result")
             console.log(result)
@@ -80,7 +79,7 @@ export const AuthProvider = ({
             }
 
             console.log("setProfile")
-            setProfile(data)
+            // setProfile(data)
 
         } catch (e) {
 
