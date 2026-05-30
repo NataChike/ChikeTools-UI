@@ -43,9 +43,11 @@ export const AuthProvider = ({ children }: Props) => {
         else setProfile(null)
     }
 
-    /** 初回session復元 + auth監視 */
+    /** 画面ロード時にセッション取得 + 認証状態の監視登録 */
     useEffect(() => {
+        // 画面ロード時にセッション取得
         const initialize = async () => {
+            setLoading(true)
             const { data: { session } } = await supabase.auth.getSession()
             await applySession(session)
             setLoading(false)
@@ -53,6 +55,7 @@ export const AuthProvider = ({ children }: Props) => {
 
         initialize()
 
+        // 認証状態の監視登録
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
                 console.log("event", _event)
