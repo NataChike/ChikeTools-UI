@@ -83,9 +83,8 @@ export const AuthProvider = ({ children }: Props) => {
                             console.error('update username error', updateError);
                         }
                     }
-                    await applySession(session)
-                    setLoading(false)
                 }
+                await applySession(session)
             }
         )
 
