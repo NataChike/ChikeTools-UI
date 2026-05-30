@@ -61,6 +61,8 @@ export const AuthProvider = ({
                 .select('*')
                 .eq('id', user.id)
                 .maybeSingle()
+        console.log('profile data', data)
+        console.log('profile error', error)
 
         if (error) {
             console.error(error)
@@ -98,9 +100,9 @@ export const AuthProvider = ({
      */
     useEffect(() => {
 
-    //     /**
-    //      * 初回ロード時
-    //      */
+        //     /**
+        //      * 初回ロード時
+        //      */
         const initialize = async () => {
 
             const {
@@ -115,9 +117,9 @@ export const AuthProvider = ({
 
         initialize()
 
-    //     /**
-    //      * auth状態監視
-    //      */
+        //     /**
+        //      * auth状態監視
+        //      */
         const {
             data: { subscription }
         } =
