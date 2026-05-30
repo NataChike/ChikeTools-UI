@@ -38,6 +38,7 @@ export const AuthProvider = ({ children }: Props) => {
         setSession(session)
         const currentUser = session?.user ?? null
         setUser(currentUser)
+        console.log(user)
         if (currentUser) await fetchProfile(currentUser)
         else setProfile(null)
     }
@@ -46,8 +47,6 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         const initialize = async () => {
             const { data: { session } } = await supabase.auth.getSession()
-            console.log("initialize session")
-            console.log(session)
             await applySession(session)
             setLoading(false)
         }
