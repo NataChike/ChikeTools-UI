@@ -4,7 +4,7 @@ import { supabase }
     from '../../lib/supabase'
 
 export default function Callback() {
-
+    console.log('callback mounted')
     useEffect(() => {
 
         const {
