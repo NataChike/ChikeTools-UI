@@ -1,281 +1,119 @@
-import {
-    useEffect,
-    useState,
-} from 'react'
+import { useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { supabase } from '../lib/supabase'
+import { AuthContext } from './AuthContextValue'
+import type { ReactNode } from 'react'
+import type { UserProfile } from './AuthContextValue'
 
-import type {
-    Session,
-    User,
-} from '@supabase/supabase-js'
+type Props = { children: ReactNode }
 
-import { supabase }
-    from '../lib/supabase'
+export const AuthProvider = ({ children }: Props) => {
+    const [user, setUser] = useState<User | null>(null)
+    const [profile, setProfile] = useState<UserProfile | null>(null)
+    const [session, setSession] = useState<Session | null>(null)
+    const [loading, setLoading] = useState(true)
 
-import { AuthContext }
-    from './AuthContextValue'
-
-import type {
-    ReactNode,
-} from 'react'
-
-import type {
-    UserProfile,
-} from './AuthContextValue'
-
-type Props = {
-    children: ReactNode
-}
-
-export const AuthProvider = ({
-    children,
-}: Props) => {
-
-    /**
-     * state
-     */
-    const [user, setUser]
-        = useState<User | null>(null)
-
-    const [profile, setProfile]
-        = useState<UserProfile | null>(null)
-
-    const [session, setSession]
-        = useState<Session | null>(null)
-
-    const [loading, setLoading]
-        = useState(true)
-
-    /**
-     * profile取得
-     */
-    const fetchProfile = async (
-        user: User
-    ) => {
-
+    /** profile取得 */
+    const fetchProfile = async (user: User) => {
         try {
-
-            console.log("fetchProfile start")
-            console.log("user id", user.id)
-            const result =
-                await supabase
-                    .from('user_profiles')
-                    .select('*')
-                    .eq('id', user.id)
-                    .maybeSingle()
-
-            console.log("fetchProfile result")
-            console.log(result)
-
-            const {
-                data,
-                error
-            } = result
-
-            console.log("profile data", data)
-            console.log("profile error", error)
+            const { data, error } = await supabase
+                .from('user_profiles')
+                .select('*')
+                .eq('id', user.id)
+                .maybeSingle()
 
             if (error) {
-                console.error(error)
+                console.error('fetchProfile error', error)
                 return
             }
 
-            console.log("setProfile")
-            setProfile(data)
-
+            setProfile(data ?? null)
         } catch (e) {
-
-            console.error("fetchProfile exception", e)
-
+            console.error('fetchProfile exception', e)
         }
     }
 
-    /**
-     * sessionをReact stateへ反映
-     */
-    const applySession = async (
-        session: Session | null
-    ) => {
-
+    /** sessionをReact stateへ反映 */
+    const applySession = async (session: Session | null) => {
         setSession(session)
-
-        const currentUser =
-            session?.user ?? null
-        console.log("setUser")
+        const currentUser = session?.user ?? null
         setUser(currentUser)
-
-        if (currentUser) {
-            console.log("callFetchProfile")
-            console.log("currentuser id", currentUser.id)
-            await fetchProfile(currentUser)
-        } else {
-            setProfile(null)
-        }
+        if (currentUser) await fetchProfile(currentUser)
+        else setProfile(null)
     }
 
-    /**
-     * 初回session復元
-     * + auth監視
-     */
+    /** 初回session復元 + auth監視 */
     useEffect(() => {
-
-        //     /**
-        //      * 初回ロード時
-        //      */
         const initialize = async () => {
-
-            const {
-                data: { session }
-            } =
-                await supabase.auth.getSession()
-
+            const { data: { session } } = await supabase.auth.getSession()
             await applySession(session)
-
             setLoading(false)
         }
 
         initialize()
 
-        //     /**
-        //      * auth状態監視
-        //      */
-        const {
-            data: { subscription }
-        } =
-            supabase.auth.onAuthStateChange(
-                async (
-                    _event,
-                    session
-                ) => {
-                    if (_event === "SIGNED_IN" && session) {
-                        const user = session.user
-                        const { data } =
-                            await supabase
-                                .from('user_profiles')
-                                .select('*')
-                                .eq('id', user.id)
-                                .maybeSingle()
-
-                        if (!data) {
-                            await supabase
-                                .from('user_profiles')
-                                .upsert({
-                                    id: user.id,
-                                    username: user.user_metadata.username,
-                                })
-                        }
-                    }
-                    await applySession(session)
-                    setLoading(false)
-
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            async (_event, session) => {
+                if (session?.user) {
+                    // ユーザーが SIGNED_IN している場合は upsert
+                    await supabase.from('user_profiles').upsert({
+                        id: session.user.id,
+                        username: session.user.user_metadata?.username ?? null
+                    })
                 }
-            )
+                await applySession(session)
+                setLoading(false)
+            }
+        )
 
-        return () => {
-            subscription.unsubscribe()
-        }
-
+        return () => subscription.unsubscribe()
     }, [])
 
-    /**
-     * login
-     */
-    const login = async (
-        email: string,
-        password: string
-    ) => {
-
-        return await supabase.auth
-            .signInWithPassword({
-                email,
-                password,
-            })
+    /** login */
+    const login = async (email: string, password: string) => {
+        return supabase.auth.signInWithPassword({ email, password })
     }
 
-    /**
-     * signup
-     */
-    const signUp = async (
-        username: string,
-        email: string,
-        password: string,
-    ) => {
-
-        return await supabase.auth
-            .signUp({
-                email,
-                password,
-                options: {
-
-                    emailRedirectTo:
-                        'https://chiketools.com/',
-
-                    data: {
-                        username
-                    }
-                },
-            })
-    }
-
-    /**
-     * logout
-     */
-    const logout = async () => {
-        return await supabase.auth.signOut()
-    }
-
-    /**
-     * パスワードリセットメール
-     */
-    const forgotPassword = (
-        email: string
-    ) => {
-
-        return supabase.auth
-            .resetPasswordForEmail(
-                email,
-                {
-                    redirectTo:
-                        `${window.location.origin}/reset-password`
-                }
-            )
-    }
-
-    /**
-     * パスワード更新
-     */
-    const resetPassword = (
-        password: string
-    ) => {
-
-        return supabase.auth.updateUser({
-            password
+    /** signup */
+    const signUp = async (username: string, email: string, password: string) => {
+        return supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                emailRedirectTo: 'https://chiketools.com/',
+                data: { username }
+            }
         })
     }
+
+    /** logout */
+    const logout = async () => supabase.auth.signOut()
+
+    /** パスワードリセットメール */
+    const forgotPassword = (email: string) =>
+        supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/reset-password`
+        })
+
+    /** パスワード更新 */
+    const resetPassword = (password: string) =>
+        supabase.auth.updateUser({ password })
 
     return (
         <AuthContext.Provider
             value={{
-
-                /**
-                 * state
-                 */
                 user,
                 profile,
                 session,
                 loading,
-
-                /**
-                 * auth methods
-                 */
                 login,
                 signUp,
                 logout,
                 forgotPassword,
-                resetPassword,
+                resetPassword
             }}
         >
             {children}
         </AuthContext.Provider>
     )
 }
-
