@@ -146,7 +146,7 @@ export const AuthProvider = ({
                     _event,
                     session
                 ) => {
-
+                    console.log(_event)
                     await applySession(session)
 
                     setLoading(false)
