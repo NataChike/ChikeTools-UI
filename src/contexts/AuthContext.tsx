@@ -146,10 +146,27 @@ export const AuthProvider = ({
                     _event,
                     session
                 ) => {
-                    console.log(_event)
-                    await applySession(session)
+                    if (_event === "SIGNED_IN" && session) {
+                        const user = session.user
+                        const { data } =
+                            await supabase
+                                .from('user_profiles')
+                                .select('*')
+                                .eq('id', user.id)
+                                .maybeSingle()
 
+                        if (!data) {
+                            await supabase
+                                .from('user_profiles')
+                                .insert({
+                                    id: user.id,
+                                    username: user.user_metadata.username,
+                                })
+                        }
+                    }
+                    await applySession(session)
                     setLoading(false)
+
                 }
             )
 
@@ -190,7 +207,7 @@ export const AuthProvider = ({
                 options: {
 
                     emailRedirectTo:
-                        'https://chiketools.com/auth-callback',
+                        'https://chiketools.com/',
 
                     data: {
                         username
