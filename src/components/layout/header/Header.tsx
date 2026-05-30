@@ -4,19 +4,14 @@ import "./Header.css";
 import MobileMenu from "../mobile_menu/MobileMenu";
 import { useAuth } from "../../../hooks/UseAuth";
 
-
 export default function Header() {
-
-    const {
-        user,
-        profile,
-        logout
-    } = useAuth()
+    const { user, profile, logout, loading } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const handleLogout = async () => {
-        await logout()
-    }
+        await logout();
+    };
+
     return (
         <>
             <header className="d-flex flex-row align-items-center justify-content-between">
@@ -39,12 +34,14 @@ export default function Header() {
                 {/* PCメニュー */}
                 <div className="menu d-none d-md-flex align-items-center gap-4 text-decoration-none">
 
-                    {user ? (
+                    {loading ? (
+                        // ロード中プレースホルダー
+                        <span>読み込み中…</span>
+                    ) : user ? (
                         <>
                             <span>
                                 ようこそ <strong>{profile?.username ?? "名無し"}</strong> さん
                             </span>
-
                             <span
                                 className="logout-text"
                                 onClick={handleLogout}
@@ -53,9 +50,7 @@ export default function Header() {
                             </span>
                         </>
                     ) : (
-                        <Link to="/login">
-                            ログイン
-                        </Link>
+                        <Link to="/login">ログイン</Link>
                     )}
 
                     <Link to="/manager-profile">
