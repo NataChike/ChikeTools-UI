@@ -41,7 +41,7 @@ export const AuthProvider = ({ children }: Props) => {
         console.log("setsession", session)
         const currentUser = session?.user ?? null
         setUser(currentUser)
-        console.log("setuser",user)
+        console.log("user", user)
         if (currentUser) await fetchProfile(currentUser)
         else setProfile(null)
         setLoading(false)
@@ -51,9 +51,18 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
-            const { data: { session } } = await supabase.auth.getSession()
-            console.log("session", session)
-            await applySession(session)
+            try {
+                const { data, error } = await supabase.auth.getSession()
+
+                if (error) {
+                    console.error('getSession error:', error)
+                }
+
+                const session = data?.session ?? null
+                await applySession(session)
+            } catch (e) {
+                console.error('initialize exception:', e)
+            }
         }
 
         initialize()
