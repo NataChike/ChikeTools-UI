@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import "./MobileMenu.css";
-import { useAuth } from "../../../hooks/UseAuth";
+import { supabase } from "../../../lib/supabase";
+import type { UserProfile } from "../../../contexts/AuthContextValue";
+import { useState } from "react";
+import type { User } from "@supabase/supabase-js";
 
 type MobileMenuProps = {
     isOpen: boolean;
@@ -12,15 +15,13 @@ export default function MobileMenu({
     onClose
 }: MobileMenuProps) {
 
-    const {
-        user,
-        profile,
-        logout
-    } = useAuth()
+    const [profile] = useState<UserProfile | null>(null)
+    const [user] = useState<User | null>(null);
 
     const handleLogout = async () => {
-        await logout()
-    }
+        await supabase.auth.signOut();
+    };
+
     return (
         <div className={`mobile-menu d-md-none ${isOpen ? "open" : ""}`}>
             <div className="border-top p-3">
