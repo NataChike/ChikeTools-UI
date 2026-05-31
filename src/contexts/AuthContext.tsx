@@ -35,36 +35,24 @@ export const AuthProvider = ({ children }: Props) => {
 
     /** sessionをReact stateへ反映 */
     const applySession = async (session: Session | null) => {
-        setLoading(true)
 
         setSession(session)
         console.log("setsession", session)
         const currentUser = session?.user ?? null
         setUser(currentUser)
-        console.log("user", user)
+        console.log("user",user)
         if (currentUser) await fetchProfile(currentUser)
         else setProfile(null)
-        setLoading(false)
+
     }
 
     /** 画面ロード時にセッション取得 + 認証状態の監視登録 */
     useEffect(() => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
-            try {
-                const { data, error } = await supabase.auth.getSession()
-
-                if (error) {
-                    console.error('getSession error:', error)
-                } else {
-                    console.log('getSession data:', data)
-                }
-
-                const session = data?.session ?? null
-                await applySession(session)
-            } catch (e) {
-                console.error('initialize exception:', e)
-            }
+            const { data: { session } } = await supabase.auth.getSession()
+            console.log("session", session)
+            await applySession(session)
         }
 
         initialize()
