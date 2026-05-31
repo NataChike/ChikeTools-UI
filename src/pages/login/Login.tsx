@@ -17,7 +17,7 @@ export default function Login() {
     const [loading, setLoading]
         = useState(false)
     const handleLogin = async () => {
-        const { error } = await login(
+        const { data, error } = await login(
             email,
             password
         )
@@ -25,6 +25,8 @@ export default function Login() {
         if (error) {
             alert(error.message)
             return
+        }else{
+            console.log(data.session)
         }
         navigate("/");
     }
