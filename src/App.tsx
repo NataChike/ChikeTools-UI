@@ -5,7 +5,6 @@ import SidebarRight from "./components/layout/sidebar_right/SidebarRight";
 import Router from "./Router";
 import "./styles/global.css";
 import "./styles/Responsive.css";
-import { AuthProvider } from "./contexts/AuthContext";
 
 
 
@@ -13,7 +12,6 @@ import { AuthProvider } from "./contexts/AuthContext";
 export default function App() {
   return (
     <>
-      <AuthProvider>
         <div className="d-flex flex-column min-vh-100">
           <Header />
           <main className="container-fluid flex-grow-1 row">
@@ -25,7 +23,6 @@ export default function App() {
           </main>
           <Footer />
         </div>
-      </AuthProvider>
     </>
   );
 }
