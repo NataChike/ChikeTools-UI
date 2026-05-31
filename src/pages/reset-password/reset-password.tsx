@@ -4,6 +4,7 @@ import {
 
 import { useAuth }
     from '../../hooks/UseAuth'
+import { supabase } from '../../lib/supabase'
 
 export default function ResetPassword() {
     const {
@@ -26,9 +27,7 @@ export default function ResetPassword() {
             setLoading(true)
 
             const { error } =
-                await resetPassword(
-                    password
-                )
+                await supabase.auth.updateUser({ password })
             setLoading(false)
             if (error) {
                 alert(error.message)

@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link }
     from 'react-router-dom'
-import { useAuth } from '../../hooks/UseAuth'
 import "./Signup.css";
+import { supabase } from '../../lib/supabase';
 
 
 export default function Signup() {
-    const { signUp } = useAuth()
     const [username, setUsername]
         = useState('')
     const [email, setEmail]
@@ -22,11 +21,15 @@ export default function Signup() {
         setLoading(true)
 
         const { error } =
-            await signUp(
-                username,
-                email,
-                password,
-            )
+            await supabase.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            emailRedirectTo: 'https://chiketools.com/',
+                            data: { username }
+                        }
+                    })
+
         setLoading(false)
 
         if (error) {

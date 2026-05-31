@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from '../../hooks/UseAuth'
 import "./Login.css"
+import { supabase } from '../../lib/supabase';
 
 
 export default function Login() {
     const navigate = useNavigate();
     
-    const { login } = useAuth();
-
     const [email, setEmail] =
         useState('')
 
@@ -17,10 +15,7 @@ export default function Login() {
     const [loading, setLoading]
         = useState(false)
     const handleLogin = async () => {
-        const { data, error } = await login(
-            email,
-            password
-        )
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         setLoading(false)
         if (error) {
             alert(error.message)

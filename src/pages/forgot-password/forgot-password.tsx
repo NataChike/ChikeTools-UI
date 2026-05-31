@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-
-import { useAuth } from '../../hooks/UseAuth'
+import { supabase } from '../../lib/supabase'
 
 export default function ForgotPassword() {
-    const { forgotPassword } = useAuth()
-
     const [email, setEmail]
         = useState('')
 
@@ -17,9 +14,9 @@ export default function ForgotPassword() {
             setLoading(true)
 
             const { error } =
-                await forgotPassword(
-                    email
-                )
+                await supabase.auth.resetPasswordForEmail(email, {
+                            redirectTo: `${window.location.origin}/reset-password`
+                        })
 
             setLoading(false)
 

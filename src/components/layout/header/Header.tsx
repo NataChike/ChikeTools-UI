@@ -1,15 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Header.css";
 import MobileMenu from "../mobile_menu/MobileMenu";
-import { useAuth } from "../../../hooks/UseAuth";
+import { supabase } from "../../../lib/supabase";
+import type { User } from "@supabase/supabase-js";
+import type { UserProfile } from "../../../contexts/AuthContextValue";
+
 
 export default function Header() {
-    const { user, profile, logout } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [profile, setProfile] = useState<UserProfile | null>(null)
+    const [user, setUser] = useState<User | null>(null);
+    useEffect(() => {
+        const fetchUser = async () => {
+            const { data, error } = await supabase.auth.getUser();
 
+            if (error) {
+                console.error("GetUser Error:", error.message);
+            } else if (data.user) {
+                setUser(data.user)
+                const { data: profileData, error: profileError } = await supabase
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', data.user.id)
+                    .maybeSingle()
+                if (profileError) {
+                    console.error("Profile Error:", profileError.message);
+                } else {
+                    setProfile(profileData ?? null);
+                }
+            } else {
+                console.log("No user logged in");
+            }
+        };
+
+        fetchUser();
+    }, []);
     const handleLogout = async () => {
-        await logout();
+        await supabase.auth.signOut();
     };
 
     return (
