@@ -4,7 +4,6 @@ import {
 
 import type {
     AuthResponse,
-    AuthTokenResponsePassword,
     AuthError,
     User,
     Session,
