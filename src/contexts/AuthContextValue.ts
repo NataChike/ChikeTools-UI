@@ -6,7 +6,7 @@ import type {
     AuthResponse,
     AuthTokenResponsePassword,
     AuthError,
-    Session,
+    // Session,
     User,
 } from '@supabase/supabase-js'
 
@@ -18,7 +18,7 @@ export type UserProfile = {
 export type AuthContextType = {
     user: User | null
     profile: UserProfile | null
-    session: Session | null
+    // session: Session | null
     loading: boolean
 
     login: (

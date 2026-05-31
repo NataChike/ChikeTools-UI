@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Session, User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { AuthContext } from './AuthContextValue'
 import type { ReactNode } from 'react'
@@ -10,7 +10,7 @@ type Props = { children: ReactNode }
 export const AuthProvider = ({ children }: Props) => {
     const [user, setUser] = useState<User | null>(null)
     const [profile, setProfile] = useState<UserProfile | null>(null)
-    const [session, setSession] = useState<Session | null>(null)
+    // const [session, setSession] = useState<Session | null>(null)
     const [loading, setLoading] = useState(true)
 
     /** profile取得 */
@@ -134,7 +134,7 @@ export const AuthProvider = ({ children }: Props) => {
             value={{
                 user,
                 profile,
-                session,
+                // session,
                 loading,
                 login,
                 signUp,
