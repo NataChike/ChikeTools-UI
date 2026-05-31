@@ -51,6 +51,7 @@ export const AuthProvider = ({ children }: Props) => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
             console.log("initialize")
+            console.log(localStorage.getItem('supabase.auth.token'))
             const { data, error } = await supabase.auth.getSession()
             console.log("data",data)
             console.log("error",error)
