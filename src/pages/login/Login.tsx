@@ -26,7 +26,7 @@ export default function Login() {
             alert(error.message)
             return
         }else{
-            console.log(data.session)
+            console.log("login_session", data.session)
         }
         navigate("/");
     }
