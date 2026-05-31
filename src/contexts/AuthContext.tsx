@@ -57,47 +57,40 @@ export const AuthProvider = ({ children }: Props) => {
         };
         initialize();
 
-        // 認証状態の監視登録
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (_event, session) => {
-                const currentUser = session?.user ?? null
+        // 認証状態の監視
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+            setSession(newSession ?? null);
+            const currentUser = newSession?.user ?? null;
+            setUser(currentUser);
 
-                if (_event === 'SIGNED_IN' && currentUser) {
-                    // まず profile を取得
-                    const { data: existingProfile, error } = await supabase
+            if (_event === 'SIGNED_IN' && currentUser) {
+                // username が null の場合のみ更新
+                const { data: existingProfile, error } = await supabase
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', currentUser.id)
+                    .maybeSingle();
+
+                if (error) {
+                    console.error('fetch existing profile error', error);
+                } else if (existingProfile?.username == null) {
+                    const { error: updateError } = await supabase
                         .from('user_profiles')
-                        .select('*')
-                        .eq('id', currentUser.id)
-                        .maybeSingle()
-                    if (error) {
-                        console.error('fetch existing profile error', error);
-                    } else if (existingProfile?.username == null) {
-                        // username が null の場合のみ update
-                        const { error: updateError } = await supabase
-                            .from('user_profiles')
-                            .update({ username: currentUser.user_metadata?.username ?? null })
-                            .eq('id', currentUser.id);
+                        .update({ username: currentUser.user_metadata?.username ?? null })
+                        .eq('id', currentUser.id);
 
-                        if (updateError) {
-                            console.error('update username error', updateError);
-                        }
+                    if (updateError) {
+                        console.error('update username error', updateError);
                     }
                 }
-                setUser(currentUser)
-                if (currentUser) await fetchProfile(currentUser)
-                // await applySession(session)
             }
-        )
-        // セッション変更の監視
-        const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-            setSession(newSession);
-            setUser(newSession?.user ?? null);
+
+            if (currentUser) await fetchProfile(currentUser);
+            else setProfile(null);
         });
 
-        return () => {
-            listener.subscription.unsubscribe();
-        };
-    }, [])
+        return () => subscription.unsubscribe();
+    }, []);
 
     /** login */
     const login = useCallback(async (email: string, password: string) => {
