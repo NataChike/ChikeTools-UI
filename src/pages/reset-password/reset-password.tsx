@@ -2,14 +2,9 @@ import {
     useState,
 } from 'react'
 
-import { useAuth }
-    from '../../hooks/UseAuth'
 import { supabase } from '../../lib/supabase'
 
 export default function ResetPassword() {
-    const {
-        resetPassword,
-    } = useAuth()
 
     const [password, setPassword]
         = useState('')
