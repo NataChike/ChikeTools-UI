@@ -7,10 +7,4 @@ const supabaseAnonKey =
 export const supabase = createClient(
     supabaseUrl,
     supabaseAnonKey,
-    {
-        auth: {
-            persistSession: true,   // ブラウザにセッションを保持
-            detectSessionInUrl: true // OAuth リダイレクト対応
-        }
-    }
 )

@@ -27,6 +27,7 @@ export default function Login() {
             return
         }else{
             console.log("login_session", data.session)
+            console.log(localStorage.getItem('supabase.auth.token'))
         }
         navigate("/");
     }
