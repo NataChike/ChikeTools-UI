@@ -20,6 +20,8 @@ export default function Header() {
             if (session?.user) {
                 setUser(session.user);
                 fetchProfile(session.user.id);
+            } else {
+                setLoading(false);
             }
         });
 
