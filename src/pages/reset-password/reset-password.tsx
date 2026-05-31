@@ -102,6 +102,9 @@ export default function ResetPassword() {
                                     <i className={`bi ${showConfirmPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
                                 </button>
                             </div>
+                            <div className="form-text">
+                                8文字以上で入力してください。
+                            </div>
                         </div>
 
                         <div className="mb-3">
