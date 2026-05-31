@@ -53,6 +53,8 @@ export const AuthProvider = ({ children }: Props) => {
             const initialSession = await supabase.auth.getSession();
             setSession(initialSession.data.session ?? null);
             setUser(initialSession.data.session?.user ?? null);
+            console.log("session",session)
+            console.log("user",user)
             setLoading(false);
         };
         initialize();
