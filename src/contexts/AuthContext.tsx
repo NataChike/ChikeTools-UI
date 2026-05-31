@@ -50,6 +50,7 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
+            console.log("initialize")
             const { data, error } = await supabase.auth.getSession()
             console.log(data)
             console.log(error)
