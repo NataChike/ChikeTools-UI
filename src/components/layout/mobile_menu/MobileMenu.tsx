@@ -2,22 +2,21 @@ import { Link } from "react-router-dom";
 import "./MobileMenu.css";
 import { supabase } from "../../../lib/supabase";
 import type { UserProfile } from "../../../contexts/AuthContextValue";
-import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 
 type MobileMenuProps = {
     isOpen: boolean;
     onClose: () => void;
-}
+    user: User | null;
+    profile: UserProfile | null;
+};
 
 export default function MobileMenu({
     isOpen,
-    onClose
+    onClose,
+    user,
+    profile,
 }: MobileMenuProps) {
-
-    const [profile] = useState<UserProfile | null>(null)
-    const [user] = useState<User | null>(null);
-
     const handleLogout = async () => {
         await supabase.auth.signOut();
     };

@@ -113,6 +113,8 @@ export default function Header() {
             <MobileMenu
                 isOpen={isMenuOpen}
                 onClose={() => setIsMenuOpen(false)}
+                user={user}
+                profile={profile}
             />
         </>
     );

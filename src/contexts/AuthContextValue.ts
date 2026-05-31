@@ -18,8 +18,6 @@ export type UserProfile = {
 export type AuthContextType = {
     user: User | null
     profile: UserProfile | null
-    // session: Session | null
-    // loading: boolean
 
     login: (
         email: string,

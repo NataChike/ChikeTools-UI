@@ -25,7 +25,7 @@ export default function Signup() {
                         email,
                         password,
                         options: {
-                            emailRedirectTo: 'https://chiketools.com/',
+                            emailRedirectTo: `${window.location.origin}/auth-callback`,
                             data: { username }
                         }
                     })
