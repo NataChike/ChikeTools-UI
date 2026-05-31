@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }: Props) => {
     const [user, setUser] = useState<User | null>(null)
     const [profile, setProfile] = useState<UserProfile | null>(null)
     // const [session, setSession] = useState<Session | null>(null)
-    const [loading, setLoading] = useState(true)
+    // const [loading, setLoading] = useState(true)
 
     /** profile取得 */
     const fetchProfile = async (user: User) => {
@@ -50,20 +50,7 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
-            setLoading(true)
-            try {
-                console.log("try")
-                const { data, error } = await supabase.auth.getUser()
-                console.log(data)
-                if (error) console.error("getUser error", error)
-                const currentUser = data?.user ?? null
-                setUser(currentUser)
-                if (currentUser) await fetchProfile(currentUser)
-            } catch (e) {
-                console.error(e)
-            } finally {
-                setLoading(false)
-            }
+
         }
 
         initialize()
@@ -139,7 +126,7 @@ export const AuthProvider = ({ children }: Props) => {
                 user,
                 profile,
                 // session,
-                loading,
+                // loading,
                 login,
                 signUp,
                 logout,

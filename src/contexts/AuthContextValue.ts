@@ -19,7 +19,7 @@ export type AuthContextType = {
     user: User | null
     profile: UserProfile | null
     // session: Session | null
-    loading: boolean
+    // loading: boolean
 
     login: (
         email: string,

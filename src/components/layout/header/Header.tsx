@@ -5,7 +5,7 @@ import MobileMenu from "../mobile_menu/MobileMenu";
 import { useAuth } from "../../../hooks/UseAuth";
 
 export default function Header() {
-    const { user, profile, logout, loading } = useAuth();
+    const { user, profile, logout } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const handleLogout = async () => {
@@ -34,10 +34,7 @@ export default function Header() {
                 {/* PCメニュー */}
                 <div className="menu d-none d-md-flex align-items-center gap-4 text-decoration-none">
 
-                    {loading ? (
-                        // ロード中プレースホルダー
-                        <span>読み込み中…</span>
-                    ) : user ? (
+                    {user ? (
                         <>
                             <span>
                                 ようこそ <strong>{profile?.username ?? "名無し"}</strong> さん
