@@ -13,22 +13,28 @@ export default function Signup() {
 
     const [password, setPassword]
         = useState('')
-
+    const [confirmPassword, setConfirmPassword] = useState('')
     const [loading, setLoading]
         = useState(false)
+    const [showPassword, setShowPassword] = useState(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
     const handleSignup = async () => {
+        if (password !== confirmPassword) {
+            alert('パスワードが一致しません')
+            return
+        }
         setLoading(true)
 
         const { error } =
             await supabase.auth.signUp({
-                        email,
-                        password,
-                        options: {
-                            emailRedirectTo: `${window.location.origin}/auth-callback`,
-                            data: { username }
-                        }
-                    })
+                email,
+                password,
+                options: {
+                    emailRedirectTo: `${window.location.origin}/auth-callback`,
+                    data: { username }
+                }
+            })
 
         setLoading(false)
 
@@ -75,14 +81,54 @@ export default function Signup() {
                             </div>
                             <div className="mb-3">
                                 <label className="form-label">パスワード</label>
-                                <input
-                                    className="form-control"
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                />
+                                <div className="input-group">
+                                    <input
+                                        className="form-control"
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="password"
+                                        value={password}
+                                        onChange={(e) =>
+                                            setPassword(
+                                                e.target.value
+                                            )
+                                        }
+                                    />
+                                    <button
+                                        className="btn btn-outline-secondary"
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                    >
+                                        <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                                    </button>
+                                </div>
+                                <div className="form-text">
+                                    8文字以上で入力してください。
+                                </div>
+                            </div>
+                            <div className="mb-3">
+                                <label className="form-label">
+                                    パスワード確認
+                                </label>
+                                <div className="input-group">
+                                    <input
+                                        className="form-control"
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        placeholder="confirm password"
+                                        value={confirmPassword}
+                                        onChange={(e) =>
+                                            setConfirmPassword(
+                                                e.target.value
+                                            )
+                                        }
+                                    />
+                                    <button
+                                        className="btn btn-outline-secondary"
+                                        type="button"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    >
+                                        <i className={`bi ${showConfirmPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                                    </button>
+                                </div>
                             </div>
                             <div className="mb-3">
                                 <button className="btn btn-primary w-100 mt-3" onClick={handleSignup}
@@ -106,7 +152,7 @@ export default function Signup() {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div >
         </>
     )
 }

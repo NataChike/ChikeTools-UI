@@ -6,14 +6,12 @@ import { supabase } from '../../lib/supabase';
 
 export default function Login() {
     const navigate = useNavigate();
-    
-    const [email, setEmail] =
-        useState('')
 
-    const [password, setPassword] =
-        useState('')
-    const [loading, setLoading]
-        = useState(false)
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [showPassword, setShowPassword] = useState(false)
+
     const handleLogin = async () => {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         setLoading(false)
@@ -46,14 +44,26 @@ export default function Login() {
                             </div>
                             <div className="mb-3">
                                 <label className="form-label">パスワード</label>
-                                <input
-                                    className="form-control"
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                />
+                                <div className="input-group">
+                                    <input
+                                        className="form-control"
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="password"
+                                        value={password}
+                                        onChange={(e) =>
+                                            setPassword(
+                                                e.target.value
+                                            )
+                                        }
+                                    />
+                                    <button
+                                        className="btn btn-outline-secondary"
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                    >
+                                        <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                                    </button>
+                                </div>
                             </div>
                             <div className="mb-3">
                                 <button className="btn btn-primary w-100 mt-3"
