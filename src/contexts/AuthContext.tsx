@@ -95,6 +95,7 @@ export const AuthProvider = ({ children }: Props) => {
                     }
                 }
                 setUser(currentUser)
+                if (currentUser) await fetchProfile(currentUser)
                 // await applySession(session)
             }
         )
