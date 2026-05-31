@@ -52,8 +52,8 @@ export const AuthProvider = ({ children }: Props) => {
         const initialize = async () => {
             console.log("initialize")
             const { data, error } = await supabase.auth.getSession()
-            console.log(data)
-            console.log(error)
+            console.log("data",data)
+            console.log("error",error)
             const currentUser = data?.session?.user ?? null
             setUser(currentUser)
             if (currentUser) await fetchProfile(currentUser)
