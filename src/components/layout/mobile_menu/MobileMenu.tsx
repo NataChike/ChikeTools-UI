@@ -9,6 +9,7 @@ type MobileMenuProps = {
     onClose: () => void;
     user: User | null;
     profile: UserProfile | null;
+    loading: boolean;
 };
 
 export default function MobileMenu({
@@ -16,6 +17,7 @@ export default function MobileMenu({
     onClose,
     user,
     profile,
+    loading
 }: MobileMenuProps) {
     const handleLogout = async () => {
         await supabase.auth.signOut();
@@ -25,7 +27,11 @@ export default function MobileMenu({
         <div className={`mobile-menu d-md-none ${isOpen ? "open" : ""}`}>
             <div className="border-top p-3">
                 <ul className="list-unstyled mb-0">
-                    {user ? (
+                    {loading ? (
+                        <li>
+                            <span className="spinner-border spinner-border-sm text-secondary" role="status" />
+                        </li>
+                    ) : user ? (
                         <>
                             <li>
                                 <span className="d-block mb-2">

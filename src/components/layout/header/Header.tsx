@@ -11,6 +11,8 @@ export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
         // まず現在のセッションを取得（復元済みならすぐ返る）
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -18,6 +20,7 @@ export default function Header() {
                 setUser(session.user);
                 fetchProfile(session.user.id);
             }
+            setLoading(false);
         });
 
         // セッション変化（ログイン・ログアウト）も監視
@@ -69,7 +72,9 @@ export default function Header() {
                 {/* PCメニュー */}
                 <div className="menu d-none d-md-flex align-items-center gap-4 text-decoration-none">
 
-                    {user ? (
+                    {loading ? (
+                        <span className="spinner-border spinner-border-sm text-secondary" role="status" />
+                    ) : user ? (
                         <>
                             <span>
                                 ようこそ <strong>{profile?.username ?? "名無し"}</strong> さん
@@ -115,6 +120,7 @@ export default function Header() {
                 onClose={() => setIsMenuOpen(false)}
                 user={user}
                 profile={profile}
+                loading={loading}
             />
         </>
     );
