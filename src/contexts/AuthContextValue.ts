@@ -6,8 +6,8 @@ import type {
     AuthResponse,
     AuthTokenResponsePassword,
     AuthError,
-    // Session,
     User,
+    Session,
 } from '@supabase/supabase-js'
 
 export type UserProfile = {
@@ -18,13 +18,15 @@ export type UserProfile = {
 export type AuthContextType = {
     user: User | null
     profile: UserProfile | null
-    // session: Session | null
-    // loading: boolean
+    session: Session | null
+    loading: boolean
 
     login: (
         email: string,
         password: string
-    ) => Promise<AuthTokenResponsePassword>
+    ) => Promise<
+        void
+    >
 
     signUp: (
         username: string,
@@ -32,9 +34,9 @@ export type AuthContextType = {
         password: string
     ) => Promise<AuthResponse>
 
-    logout: () => Promise<{
-        error: AuthError | null
-    }>
+    logout: () => Promise<
+        void
+    >
 
     forgotPassword: (
         email: string

@@ -17,18 +17,15 @@ export default function Login() {
     const [loading, setLoading]
         = useState(false)
     const handleLogin = async () => {
-        const { data, error } = await login(
-            email,
-            password
-        )
+        await login(email, password);
         setLoading(false)
-        if (error) {
-            alert(error.message)
-            return
-        }else{
-            console.log("login_session", data.session)
-            console.log(localStorage.getItem('supabase.auth.token'))
-        }
+        // if (error) {
+        //     alert(error.message)
+        //     return
+        // }else{
+        //     console.log("login_session", data.session)
+        //     console.log(localStorage.getItem('supabase.auth.token'))
+        // }
         navigate("/");
     }
 

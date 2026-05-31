@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { User } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { AuthContext } from './AuthContextValue'
 import type { ReactNode } from 'react'
@@ -10,8 +10,8 @@ type Props = { children: ReactNode }
 export const AuthProvider = ({ children }: Props) => {
     const [user, setUser] = useState<User | null>(null)
     const [profile, setProfile] = useState<UserProfile | null>(null)
-    // const [session, setSession] = useState<Session | null>(null)
-    // const [loading, setLoading] = useState(true)
+    const [session, setSession] = useState<Session | null>(null)
+    const [loading, setLoading] = useState(true)
 
     /** profile取得 */
     const fetchProfile = async (user: User) => {
@@ -50,17 +50,12 @@ export const AuthProvider = ({ children }: Props) => {
     useEffect(() => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
-            console.log("initialize")
-            console.log(localStorage.getItem('supabase.auth.token'))
-            const { data, error } = await supabase.auth.getSession()
-            console.log("data",data)
-            console.log("error",error)
-            const currentUser = data?.session?.user ?? null
-            setUser(currentUser)
-            if (currentUser) await fetchProfile(currentUser)
-        }
-
-        initialize()
+            const initialSession = await supabase.auth.getSession();
+            setSession(initialSession.data.session ?? null);
+            setUser(initialSession.data.session?.user ?? null);
+            setLoading(false);
+        };
+        initialize();
 
         // 認証状態の監視登録
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -93,14 +88,26 @@ export const AuthProvider = ({ children }: Props) => {
                 // await applySession(session)
             }
         )
+        // セッション変更の監視
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+            setSession(newSession);
+            setUser(newSession?.user ?? null);
+        });
 
-        return () => subscription.unsubscribe()
+        return () => {
+            listener.subscription.unsubscribe();
+        };
     }, [])
 
     /** login */
-    const login = async (email: string, password: string) => {
-        return supabase.auth.signInWithPassword({ email, password })
-    }
+    const login = useCallback(async (email: string, password: string) => {
+        setLoading(true);
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        setLoading(false);
+        if (error) throw error;
+        setSession(data.session ?? null);
+        setUser(data.user ?? null);
+    }, []);
 
     /** signup */
     const signUp = async (username: string, email: string, password: string) => {
@@ -115,7 +122,11 @@ export const AuthProvider = ({ children }: Props) => {
     }
 
     /** logout */
-    const logout = async () => supabase.auth.signOut()
+    const logout = useCallback(async () => {
+        await supabase.auth.signOut();
+        setSession(null);
+        setUser(null);
+    }, []);
 
     /** パスワードリセットメール */
     const forgotPassword = (email: string) =>
@@ -132,8 +143,8 @@ export const AuthProvider = ({ children }: Props) => {
             value={{
                 user,
                 profile,
-                // session,
-                // loading,
+                session,
+                loading,
                 login,
                 signUp,
                 logout,
