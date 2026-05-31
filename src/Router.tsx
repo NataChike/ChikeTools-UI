@@ -12,6 +12,7 @@ import Signup from './pages/signup/Signup'
 import ForgotPassword from './pages/forgot-password/forgot-password'
 import ResetPassword from './pages/reset-password/reset-password'
 import AuthCallback from './pages/auth-callback/AuthCallback'
+import UserProfileSetup from './pages/user_profile_setup/UserProfileSetup'
 
 
 export default function Router() {
@@ -71,11 +72,11 @@ export default function Router() {
                 path="/auth-callback"
                 element={<AuthCallback />}
             /> 
-            {/* <Route
-                path="/profile-setup"
-                element={<ProfileSetup />
+            <Route
+                path="/user-profile-setup"
+                element={<UserProfileSetup />
                 }
-            /> */}
+            />
         </Routes>
     )
 }

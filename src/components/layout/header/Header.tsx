@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Header.css";
 import MobileMenu from "../mobile_menu/MobileMenu";
 import { supabase } from "../../../lib/supabase";
@@ -8,6 +8,7 @@ import type { UserProfile } from "../../../contexts/AuthContextValue";
 
 
 export default function Header() {
+    const navigate = useNavigate()
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [user, setUser] = useState<User | null>(null);
@@ -20,7 +21,6 @@ export default function Header() {
                 setUser(session.user);
                 fetchProfile(session.user.id);
             }
-            setLoading(false);
         });
 
         // セッション変化（ログイン・ログアウト）も監視
@@ -45,6 +45,7 @@ export default function Header() {
             .eq('id', userId)
             .maybeSingle();
         if (!error) setProfile(data ?? null);
+        setLoading(false);
     };
     const handleLogout = async () => {
         await supabase.auth.signOut();
@@ -76,7 +77,10 @@ export default function Header() {
                         <span className="spinner-border spinner-border-sm text-secondary" role="status" />
                     ) : user ? (
                         <>
-                            <span>
+                            <span
+                                style={{ cursor: "pointer" }}
+                                onClick={() => navigate("/user-profile-setup")}
+                            >
                                 ようこそ <strong>{profile?.username ?? "名無し"}</strong> さん
                             </span>
                             <span

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./MobileMenu.css";
 import { supabase } from "../../../lib/supabase";
 import type { UserProfile } from "../../../contexts/AuthContextValue";
@@ -19,6 +19,7 @@ export default function MobileMenu({
     profile,
     loading
 }: MobileMenuProps) {
+    const navigate = useNavigate()
     const handleLogout = async () => {
         await supabase.auth.signOut();
     };
@@ -34,9 +35,12 @@ export default function MobileMenu({
                     ) : user ? (
                         <>
                             <li>
-                                <span className="d-block mb-2">
-                                    ようこそ
-                                    <strong>{profile?.username}</strong> さん
+                                <span
+                                    className="d-block mb-2"
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() => { navigate("/user-profile-setup"); onClose(); }}
+                                >
+                                    ようこそ <strong>{profile?.username}</strong> さん
                                 </span>
                             </li>
 
