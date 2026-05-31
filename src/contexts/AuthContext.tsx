@@ -52,7 +52,9 @@ export const AuthProvider = ({ children }: Props) => {
         const initialize = async () => {
             setLoading(true)
             try {
+                console.log("try")
                 const { data, error } = await supabase.auth.getUser()
+                console.log(data)
                 if (error) console.error("getUser error", error)
                 const currentUser = data?.user ?? null
                 setUser(currentUser)
