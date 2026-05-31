@@ -12,30 +12,37 @@ export default function Header() {
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [user, setUser] = useState<User | null>(null);
     useEffect(() => {
-        const fetchUser = async () => {
-            const { data, error } = await supabase.auth.getUser();
-
-            if (error) {
-                console.error("GetUser Error:", error.message);
-            } else if (data.user) {
-                setUser(data.user)
-                const { data: profileData, error: profileError } = await supabase
-                    .from('user_profiles')
-                    .select('*')
-                    .eq('id', data.user.id)
-                    .maybeSingle()
-                if (profileError) {
-                    console.error("Profile Error:", profileError.message);
-                } else {
-                    setProfile(profileData ?? null);
-                }
-            } else {
-                console.log("No user logged in");
+        // まず現在のセッションを取得（復元済みならすぐ返る）
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user) {
+                setUser(session.user);
+                fetchProfile(session.user.id);
             }
-        };
+        });
 
-        fetchUser();
+        // セッション変化（ログイン・ログアウト）も監視
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            (_event, session) => {
+                setUser(session?.user ?? null);
+                if (session?.user) {
+                    fetchProfile(session.user.id);
+                } else {
+                    setProfile(null);
+                }
+            }
+        );
+
+        return () => subscription.unsubscribe();
     }, []);
+
+    const fetchProfile = async (userId: string) => {
+        const { data, error } = await supabase
+            .from('user_profiles')
+            .select('*')
+            .eq('id', userId)
+            .maybeSingle();
+        if (!error) setProfile(data ?? null);
+    };
     const handleLogout = async () => {
         await supabase.auth.signOut();
     };
