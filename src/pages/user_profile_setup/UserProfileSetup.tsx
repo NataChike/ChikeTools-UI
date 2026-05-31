@@ -38,17 +38,23 @@ export default function UserProfileSetup() {
 
         setSaving(true)
 
+        // user_profilesの更新
         const { error } = await supabase
             .from('user_profiles')
             .upsert({ id: userId, username })
 
-        setSaving(false)
-
         if (error) {
+            setSaving(false)
             alert(error.message)
             return
         }
 
+        // user_metadataも更新 → onAuthStateChangeが発火してHeaderが再レンダリングされる
+        await supabase.auth.updateUser({
+            data: { username }
+        })
+
+        setSaving(false)
         alert('プロフィールを保存しました')
         navigate('/')
     }
