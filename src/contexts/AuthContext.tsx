@@ -36,10 +36,12 @@ export const AuthProvider = ({ children }: Props) => {
     /** sessionをReact stateへ反映 */
     const applySession = async (session: Session | null) => {
         setLoading(true)
+
         setSession(session)
+        console.log("setsession", session)
         const currentUser = session?.user ?? null
         setUser(currentUser)
-        console.log(user)
+        console.log("setuser",user)
         if (currentUser) await fetchProfile(currentUser)
         else setProfile(null)
         setLoading(false)
@@ -50,6 +52,7 @@ export const AuthProvider = ({ children }: Props) => {
         // 画面ロード時にセッション取得
         const initialize = async () => {
             const { data: { session } } = await supabase.auth.getSession()
+            console.log("session", session)
             await applySession(session)
         }
 
