@@ -56,6 +56,8 @@ export const AuthProvider = ({ children }: Props) => {
 
                 if (error) {
                     console.error('getSession error:', error)
+                } else {
+                    console.log('getSession data:', data)
                 }
 
                 const session = data?.session ?? null
