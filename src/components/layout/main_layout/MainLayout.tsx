@@ -21,7 +21,7 @@ export default function MainLayout() {
                 />
                 <ToolCard
                     title="ちけのブログ"
-                    description="ちけがいろいろな記事を書いていくページ。"
+                    description="ちけがいろいろな記事を書いていくページ。ツールの説明もこのブログに書いてます。"
                     href="/blog/"
                     isDisabled={false}
                     loginRequired={false}
