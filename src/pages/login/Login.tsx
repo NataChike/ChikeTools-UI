@@ -19,7 +19,15 @@ export default function Login() {
             alert(error.message)
             return
         }
-        navigate("/");
+        // クエリパラメータからリダイレクト先を取得
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get("redirect");
+
+        if (redirect) {
+            window.location.href = redirect;  // 外部URLへのリダイレクト
+        } else {
+            navigate("/");  // デフォルトはトップページ
+        }
     }
 
 
