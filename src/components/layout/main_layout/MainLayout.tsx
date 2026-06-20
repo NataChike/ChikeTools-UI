@@ -20,6 +20,13 @@ export default function MainLayout() {
                     loginRequired={true}
                 />
                 <ToolCard
+                    title="アメノン (AmeNotification)"
+                    description="LINEから設定したタイミングで雨の通知が来ます。天気予報を見ない人やLINE以外の通知を見ない人におすすめです。"
+                    href="/ame-notification/"
+                    isDisabled={false}
+                    loginRequired={true}
+                />
+                <ToolCard
                     title="ちけのブログ"
                     description="ちけがいろいろな記事を書いていくページ。ツールの説明もこのブログに書いてます。"
                     href="/blog/"
