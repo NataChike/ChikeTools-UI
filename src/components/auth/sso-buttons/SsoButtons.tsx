@@ -1,6 +1,6 @@
 import type { Provider } from '@supabase/supabase-js'
-import { supabase } from '../../lib/supabase'
-import { SSO_PROVIDERS } from './ssoProviders'
+import { supabase } from '../../../lib/supabase'
+import { SSO_PROVIDERS } from './../ssoProviders'
 import './SsoButtons.css'
 
 export default function SsoButtons() {
