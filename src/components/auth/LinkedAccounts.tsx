@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import type { Provider, UserIdentity } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import { SSO_PROVIDERS } from './ssoProviders'
-import './SsoButtons.css'
+import './sso-buttons/SsoButtons.css'
 
 export default function LinkedAccounts() {
     const [identities, setIdentities] = useState<UserIdentity[]>([])
