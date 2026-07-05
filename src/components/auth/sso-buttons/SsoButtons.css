@@ -1,0 +1,46 @@
+.sso-buttons {
+    display: flex;
+    flex-direction: column;
+}
+
+.sso-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.sso-btn-google {
+    background-color: #ffffff;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+}
+
+.sso-btn-google:hover {
+    background-color: #f7f8f8;
+    color: #3c4043;
+}
+
+.sso-btn-x {
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
+}
+
+.sso-btn-x:hover {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+.sso-btn-line {
+    background-color: #06c755;
+    color: #ffffff;
+    border: 1px solid #06c755;
+}
+
+.sso-btn-line:hover {
+    background-color: #05b34c;
+    color: #ffffff;
+}

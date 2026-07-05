@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css"
 import { supabase } from '../../lib/supabase';
+import SsoButtons from '../../components/auth/sso-buttons/SsoButtons';
 
 
 export default function Login() {
@@ -81,6 +82,10 @@ export default function Login() {
                                         ? 'Loading...'
                                         : 'ログイン'}
                                 </button>
+                            </div>
+                            <hr></hr>
+                            <div className="mb-3">
+                                <SsoButtons />
                             </div>
                             <hr></hr>
                             <div className="text-center">

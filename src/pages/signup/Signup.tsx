@@ -3,6 +3,7 @@ import { Link }
     from 'react-router-dom'
 import "./Signup.css";
 import { supabase } from '../../lib/supabase';
+import SsoButtons from '../../components/auth/sso-buttons/SsoButtons';
 
 
 export default function Signup() {
@@ -140,6 +141,13 @@ export default function Signup() {
                                         ? 'Loading...'
                                         : '新規登録'}
                                 </button>
+                            </div>
+                            <hr></hr>
+                            <div className="mb-3">
+                                <SsoButtons />
+                                <div className="form-text">
+                                    SNSアカウントで登録する場合、表示名は次の画面で設定します。
+                                </div>
                             </div>
                             <hr></hr>
                             <div className="text-center">

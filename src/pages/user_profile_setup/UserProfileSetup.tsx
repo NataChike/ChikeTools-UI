@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import LinkedAccounts from '../../components/auth/LinkedAccounts'
 
 export default function UserProfileSetup() {
     const navigate = useNavigate()
@@ -8,6 +9,7 @@ export default function UserProfileSetup() {
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [userId, setUserId] = useState<string | null>(null)
+    const [isSuggested, setIsSuggested] = useState(false)
 
     useEffect(() => {
         supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -24,14 +26,28 @@ export default function UserProfileSetup() {
                 .eq('id', session.user.id)
                 .maybeSingle()
 
-            if (data?.username) setUsername(data.username)
+            if (data?.username) {
+                setUsername(data.username)
+            } else {
+                // SNSログイン（Google/X/LINE）のプロフィール情報から表示名の候補を出す
+                // そのまま保存はせず、本人に確認・編集してもらう
+                const meta = session.user.user_metadata as Record<string, unknown>
+                const suggested =
+                    (meta?.full_name as string) ||
+                    (meta?.name as string) ||
+                    (meta?.user_name as string) ||
+                    ''
+                setUsername(suggested)
+                setIsSuggested(Boolean(suggested))
+            }
             setLoading(false)
         })
     }, [navigate])
 
     const handleSubmit = async () => {
         if (!userId) return
-        if (!username.trim()) {
+        const trimmed = username.trim()
+        if (!trimmed) {
             alert('表示名を入力してください')
             return
         }
@@ -41,22 +57,35 @@ export default function UserProfileSetup() {
         // user_profilesの更新
         const { error } = await supabase
             .from('user_profiles')
-            .upsert({ id: userId, username })
+            .upsert({ id: userId, username: trimmed })
 
         if (error) {
             setSaving(false)
-            alert(error.message)
+            // user_profiles.username にUNIQUE制約がある想定
+            if (error.code === '23505') {
+                alert('その表示名はすでに使われています。別の表示名を入力してください。')
+            } else {
+                alert(error.message)
+            }
             return
         }
 
         // user_metadataも更新 → onAuthStateChangeが発火してHeaderが再レンダリングされる
         await supabase.auth.updateUser({
-            data: { username }
+            data: { username: trimmed }
         })
 
         setSaving(false)
         alert('プロフィールを保存しました')
-        navigate('/')
+
+        // SSOログイン前に外部リダイレクト指定があれば、そちらへ戻す
+        const redirect = sessionStorage.getItem('postLoginRedirect')
+        sessionStorage.removeItem('postLoginRedirect')
+        if (redirect) {
+            window.location.href = redirect
+        } else {
+            navigate('/')
+        }
     }
 
     if (loading) return (
@@ -80,8 +109,16 @@ export default function UserProfileSetup() {
                                 type="text"
                                 value={username}
                                 placeholder="username"
-                                onChange={(e) => setUsername(e.target.value)}
+                                onChange={(e) => {
+                                    setUsername(e.target.value)
+                                    setIsSuggested(false)
+                                }}
                             />
+                            {isSuggested && (
+                                <div className="form-text">
+                                    SNSアカウントの情報から候補を入力しています。よろしければこのまま保存、変更する場合は書き換えてください。
+                                </div>
+                            )}
                         </div>
                         <div className="mb-3">
                             <button
@@ -91,6 +128,13 @@ export default function UserProfileSetup() {
                             >
                                 {saving ? '保存中...' : '保存'}
                             </button>
+                        </div>
+
+                        <hr />
+
+                        <div className="mb-3">
+                            <h3 className="h6 mb-3">連携済みアカウント</h3>
+                            <LinkedAccounts />
                         </div>
                     </div>
                 </div>
