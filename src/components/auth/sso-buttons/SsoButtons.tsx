@@ -36,7 +36,7 @@ export default function SsoButtons() {
                     className={`btn w-100 mb-2 sso-btn ${p.className}`}
                     onClick={() => handleSsoLogin(p.id)}
                 >
-                    {p.icon && <i className={`bi ${p.icon} me-2`}></i>}
+                    {p.icon && <img src={`/image/sso-icon/${p.icon}`} className="sso-icon"></img>}
                     {p.label}で続ける
                 </button>
             ))}
