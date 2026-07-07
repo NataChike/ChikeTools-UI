@@ -93,7 +93,7 @@ export default function LinkedAccounts() {
                     >
                         <div className="d-flex align-items-center">
                             {p.icon && <img src={`/image/sso-icon/${p.icon}`} className="sso-icon"></img>}
-                            <span>　{p.label}</span>
+                            <span> {p.label}</span>
                             {linked && (
                                 <span className="badge bg-success ms-2">連携済み</span>
                             )}
