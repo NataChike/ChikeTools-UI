@@ -11,9 +11,9 @@ export type SsoProviderConfig = {
 }
 
 export const SSO_PROVIDERS: SsoProviderConfig[] = [
-    { id: 'google', label: 'Google', icon: 'bi-google', className: 'sso-btn-google' },
+    { id: 'google', label: 'Google', icon: 'google.jpg', className: 'sso-btn-google' },
     // Supabaseの新しいX/Twitter (OAuth 2.0) プロバイダー。
     // 旧来の 'twitter' (OAuth 1.0a) は非推奨のため使わない。
     // { id: 'x', label: 'X', icon: 'bi-twitter-x', className: 'sso-btn-x' },
-    { id: 'custom:line', label: 'LINE', icon: '', className: 'sso-btn-line' },
+    { id: 'custom:line', label: 'LINE', icon: 'line.png', className: 'sso-btn-line' },
 ]

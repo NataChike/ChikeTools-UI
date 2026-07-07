@@ -92,7 +92,7 @@ export default function LinkedAccounts() {
                         className="d-flex align-items-center justify-content-between mb-2 p-2 border rounded"
                     >
                         <div className="d-flex align-items-center">
-                            {p.icon && <i className={`bi ${p.icon} me-2`}></i>}
+                            {p.icon && <img src={`/image/sso-icon/${p.icon}`} className="sso-icon"></img>}
                             <span>{p.label}</span>
                             {linked && (
                                 <span className="badge bg-success ms-2">連携済み</span>
