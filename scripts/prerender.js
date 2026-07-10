@@ -17,6 +17,7 @@ const baseUrl = `http://localhost:4173`;
 
 const browser = await puppeteer.launch({
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium-browser',
 });
 
 for (const route of routes) {
