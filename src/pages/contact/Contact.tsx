@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Helmet } from 'react-helmet-async'
 import type { ContactRequest } from "../../types/contact";
 import { ContactApi } from "../../api/contact-api";
 
@@ -39,6 +40,11 @@ export default function Contact() {
     };
     return (
         <>
+            <Helmet>
+                <title>お問い合わせ | ちけの便利ツール</title>
+                <meta name="description" content="ちけの便利ツールのお問い合わせページです。" />
+                <link rel="canonical" href="https://chiketools.com/contact" />
+            </Helmet>
             <div className="contact-container">
                 <div className="row justify-content-center">
                     <div className="col-12 col-md-8 col-lg-6">

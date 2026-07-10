@@ -1,0 +1,39 @@
+import puppeteer from 'puppeteer';
+import { preview } from 'vite';
+import fs from 'fs';
+import path from 'path';
+
+// コンテンツのある実ページのみ対象。ログイン系フォームは対象外
+const routes = [
+    '/',
+    '/manager-profile',
+    '/contact',
+    '/privacy-policy',
+    '/terms',
+];
+
+const server = await preview({ preview: { port: 4173 } });
+const baseUrl = `http://localhost:4173`;
+
+const browser = await puppeteer.launch({
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+});
+
+for (const route of routes) {
+    const page = await browser.newPage();
+    await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle0' });
+
+    // React Router/Helmetのレンダリングが完了するまで少し待機
+    await new Promise((r) => setTimeout(r, 300));
+
+    const html = await page.content();
+    const outDir = path.join('dist', route === '/' ? '' : route);
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'index.html'), html);
+
+    console.log(`✔ prerendered: ${route}`);
+    await page.close();
+}
+
+await browser.close();
+await server.httpServer.close();

@@ -1,6 +1,13 @@
+import { Helmet } from 'react-helmet-async'
+
 export default function Terms() {
     return (
         <>
+            <Helmet>
+                <title>利用規約 | ちけの便利ツール</title>
+                <meta name="description" content="ちけの便利ツールの利用規約ページです。" />
+                <link rel="canonical" href="https://chiketools.com/terms" />
+            </Helmet>
             <div className="col-lg-8 col-12 card">
                 <div>
                     <h1>利用規約</h1>
