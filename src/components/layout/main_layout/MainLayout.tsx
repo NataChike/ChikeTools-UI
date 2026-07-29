@@ -27,6 +27,13 @@ export default function MainLayout() {
                     loginRequired={true}
                 />
                 <ToolCard
+                    title="ハイウェイピック (HighwayPick)"
+                    description="目的地までで効率的な高速道路の使い方を調べることができるツールです。"
+                    href="/highway-pick/"
+                    isDisabled={false}
+                    loginRequired={false}
+                />
+                <ToolCard
                     title="ちけのブログ"
                     description="ちけがいろいろな記事を書いていくページ。ツールの説明もこのブログに書いてます。"
                     href="/blog/"
