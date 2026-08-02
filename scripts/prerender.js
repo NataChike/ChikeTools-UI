@@ -46,7 +46,7 @@ for (const route of routes) {
 
     // 正しい値だけを1セット挿入
     const canonicalUrl = `https://chiketools.com${route.path}`;
-    const tags = `<title>${route.title}</title>\n<meta name="description" content="${route.description}">\n<link rel="canonical" href="${canonicalUrl}">\n`;
+    const tags = `<title data-rh="true">${route.title}</title>\n<meta data-rh="true" name="description" content="${route.description}">\n<link data-rh="true" rel="canonical" href="${canonicalUrl}">\n`;
     html = html.replace('</head>', `${tags}</head>`);
 
     const outFile = route.path === '/' ? 'dist/index.html' : `dist${route.path}.html`;
