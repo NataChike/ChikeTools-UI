@@ -7,28 +7,28 @@ export default function MainLayout() {
             <div className="row g-4">
                 <ToolCard
                     title="DQX | 職人計算機"
-                    description="作成物に必要な素材をまとめて計算できるツールです。木工職人とさいほう職人向けの計算機能もあります。"
+                    description="ドラゴンクエストX（ドラクエ10）の職人向け計算ツールです。さいほう・木工などの数値計算や、各職人の素材計算に利用できます。"
                     href="/dq10/crafter-calculator/"
                     isDisabled={false}
                     loginRequired={false}
                 />
                 <ToolCard
                     title="ドライブヒストリー (ドラヒス)"
-                    description="ドライブに関する数値を記録できるツールです。月ごとの燃費や走行距離、ガソリンなどの出費を記録できます。"
+                    description="毎月の燃費や走行距離などドライブに関するデータを記録することができます。"
                     href="/drive-history/"
                     isDisabled={false}
                     loginRequired={true}
                 />
                 <ToolCard
                     title="アメノン (AmeNotification)"
-                    description="LINEから設定したタイミングで雨の通知が来ます。天気予報を見ない人やLINE以外の通知を見ない人におすすめです。"
+                    description="住んでいる地域や通知タイミングを設定することでアメノン（LINEbot）から雨の通知が届きます。"
                     href="/ame-notification/"
                     isDisabled={false}
                     loginRequired={true}
                 />
                 <ToolCard
                     title="ハイウェイピック (HighwayPick)"
-                    description="目的地までで効率的な高速道路の使い方を調べることができるツールです。"
+                    description="高速と下道を組み合わせた料金計算をし、一番コスパの良いルートを見つけることができます。"
                     href="/highway-pick/"
                     isDisabled={false}
                     loginRequired={false}
