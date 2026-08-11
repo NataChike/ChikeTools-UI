@@ -61,7 +61,7 @@ export default function Header() {
                 <div className="icon d-flex align-items-center">
                     <Link to="/">
                         <img
-                            src="/image/ちけの便利ツール_紫.png"
+                            src="/image/siteLogo.png"
                             alt="ちけの便利ツール"
                         />
                     </Link>

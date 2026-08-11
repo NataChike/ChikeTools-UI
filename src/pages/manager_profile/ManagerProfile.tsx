@@ -18,7 +18,7 @@ export default function ManagerProfile() {
 						</h2>
 
 						<section id="image" className="text-center mb-4">
-							<img src="/image/ちけのプロフィール画像.jpg" alt="ちけのプロフィール画像" className="profile-image img-fluid shadow-sm" />
+							<img src="/image/profile.jpg" alt="ちけのプロフィール画像" className="profile-image img-fluid shadow-sm" />
 						</section>
 
 						<section id="about" className="mb-4">
