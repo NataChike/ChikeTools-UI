@@ -34,6 +34,13 @@ export default function MainLayout() {
                     loginRequired={false}
                 />
                 <ToolCard
+                    title="マッスルタイマー (MuscleTimer)"
+                    description="マッスルタイマーはセット数やステップを設定し、自分だけのメニューが作れる高性能タイマーです。"
+                    href="/muscle-timer/"
+                    isDisabled={false}
+                    loginRequired={false}
+                />
+                <ToolCard
                     title="ちけのブログ"
                     description="ちけがいろいろな記事を書いていくページ。ツールの説明もこのブログに書いてます。"
                     href="/blog/"
