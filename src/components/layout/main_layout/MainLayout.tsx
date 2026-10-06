@@ -8,7 +8,7 @@ export default function MainLayout() {
                 <p className="site-introduction-label">ABOUT</p>
                 <h1 id="site-introduction-title">ちけの便利ツールとは</h1>
                 <p>
-                    ちけの便利ツールは、ゲームや日々の暮らしで「これがあると便利」を形にした、個人運営の無料ツールサイトです。
+                    ちけの便利ツールは、ゲームや日々の暮らしで「これがあると便利」を形にした、個人運営の無料ツールサイトです。<br></br>
                     使い方や開発のことはブログでも紹介しています。
                 </p>
             </section>
