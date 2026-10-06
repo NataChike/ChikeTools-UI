@@ -1,8 +1,17 @@
 import ToolCard from "../tool_card/ToolCard.tsx";
+import "./MainLayout.css";
 
 export default function MainLayout() {
     return (
         <>
+            <section className="site-introduction" aria-labelledby="site-introduction-title">
+                <p className="site-introduction-label">ABOUT</p>
+                <h1 id="site-introduction-title">ちけの便利ツールとは</h1>
+                <p>
+                    ちけの便利ツールは、ゲームや日々の暮らしで「これがあると便利」を形にした、個人運営の無料ツールサイトです。
+                    使い方や開発のことはブログでも紹介しています。
+                </p>
+            </section>
             <h2 className="subtitle">提供中のツール</h2>
             <div className="row g-4">
                 <ToolCard
@@ -51,3 +60,5 @@ export default function MainLayout() {
         </>
     );
 }
+
+

@@ -1,0 +1,29 @@
+.site-introduction {
+    margin: 0 0 2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid #dce8f4;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #f4f9ff 0%, #ffffff 100%);
+}
+
+.site-introduction-label {
+    margin: 0 0 0.5rem;
+    color: #3973ad;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.site-introduction h1 {
+    margin: 0 0 0.75rem;
+    color: #24364b;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+}
+
+.site-introduction > p:last-child {
+    max-width: 58rem;
+    margin: 0;
+    color: #526274;
+    line-height: 1.9;
+}
