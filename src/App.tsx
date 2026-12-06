@@ -3,10 +3,7 @@ import Footer from "./components/layout/footer/Footer";
 import SidebarLeft from "./components/layout/sidebar_left/SidebarLeft";
 import SidebarRight from "./components/layout/sidebar_right/SidebarRight";
 import Router from "./Router";
-import "./styles/global.css";
-import "./styles/Responsive.css";
-
-
+import "./App.css";
 
 
 export default function App() {
