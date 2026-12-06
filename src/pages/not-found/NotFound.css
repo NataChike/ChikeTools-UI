@@ -1,0 +1,33 @@
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background: #ffffff;
+    color: #333;
+    text-align: center;
+}
+
+main {
+    max-width: 600px;
+    margin: 100px auto;
+    padding: 24px;
+}
+
+h1 {
+    font-size: 72px;
+    margin: 0;
+    color: #725995;
+}
+
+p {
+    line-height: 1.8;
+}
+
+a {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 12px 28px;
+    color: white;
+    background: #725995;
+    border-radius: 6px;
+    text-decoration: none;
+}
