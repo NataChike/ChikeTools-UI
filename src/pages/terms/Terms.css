@@ -237,3 +237,56 @@
     margin: 0;
     box-sizing: border-box;
 }
+
+/* =================================
+   Terms - Yellow Theme
+================================= */
+
+/* ヘッダー */
+.terms-header {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-bottom-color: #fde68a;
+}
+
+.terms-label {
+    color: #b7791f;
+}
+
+/* メタ情報 */
+.terms-meta {
+    border-color: #fde68a;
+}
+
+/* 紹介文 */
+.terms-intro {
+    background: #fffbeb;
+    border-left-color: #eab308;
+}
+
+/* 見出し */
+.terms-content h2::before {
+    background: #eab308;
+}
+
+/* 禁止事項リスト */
+.terms-list li {
+    background: #fffdf5;
+    border-color: #fef0bd;
+}
+
+.terms-list li::before {
+    color: #ca8a04;
+}
+
+/* リンク */
+.terms-links a {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #a16207;
+}
+
+.terms-links a:hover {
+    background: #fef3c7;
+    border-color: #facc15;
+    color: #854d0e;
+}

@@ -258,3 +258,66 @@
     margin: 0;
     box-sizing: border-box;
 }
+
+/* =================================
+   Privacy Policy - Purple Theme
+================================= */
+
+/* ヘッダー */
+.privacy-header {
+    background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+    border-bottom-color: #e9d5ff;
+}
+
+.privacy-label {
+    color: #9333ea;
+}
+
+/* メタ情報 */
+.privacy-meta {
+    border-color: #e9d5ff;
+}
+
+/* 紹介文 */
+.privacy-intro {
+    background: #faf5ff;
+    border-left-color: #a855f7;
+}
+
+/* 見出し */
+.privacy-content h2::before {
+    background: #a855f7;
+}
+
+/* リスト */
+.privacy-content li {
+    background: #fcfaff;
+    border-color: #f3e8ff;
+}
+
+/* リンク */
+.privacy-links a {
+    background: #faf5ff;
+    border-color: #e9d5ff;
+    color: #9333ea;
+}
+
+.privacy-links a:hover {
+    background: #f3e8ff;
+    border-color: #d8b4fe;
+    color: #7e22ce;
+}
+
+/* お問い合わせ情報 */
+.privacy-contact {
+    background: #fcfaff;
+    border-color: #f3e8ff;
+}
+
+.privacy-contact a {
+    color: #9333ea;
+}
+
+.privacy-contact a:hover {
+    color: #7e22ce;
+}
