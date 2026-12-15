@@ -1,0 +1,229 @@
+/* 全体 */
+.privacy-policy {
+    width: 100%;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    color: #374151;
+    line-height: 1.9;
+}
+
+/* ヘッダー */
+.privacy-header {
+    padding: 40px 45px 30px;
+    background: linear-gradient(135deg, #f8fafc, #eef5ff);
+    border-bottom: 1px solid #e9edf2;
+}
+
+.privacy-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.privacy-header h1 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.privacy-description {
+    margin: 12px 0 20px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.privacy-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 13px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 20px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.privacy-meta time {
+    color: #374151;
+    font-weight: 600;
+}
+
+/* 本文 */
+.privacy-content {
+    padding: 35px 45px;
+}
+
+.privacy-intro {
+    margin: 0 0 35px;
+    padding: 20px 22px;
+    background: #f8fafc;
+    border-left: 4px solid #3b82f6;
+    border-radius: 5px;
+    color: #4b5563;
+    font-size: 14px;
+}
+
+/* 各セクション */
+.privacy-content section {
+    margin-bottom: 32px;
+}
+
+.privacy-content section:last-child {
+    margin-bottom: 0;
+}
+
+.privacy-content h2 {
+    position: relative;
+    margin: 0 0 16px;
+    padding: 0 0 10px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.privacy-content h2::before {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 4px;
+    height: 20px;
+    background: #3b82f6;
+    border-radius: 4px;
+    content: "";
+}
+
+.privacy-content p {
+    margin: 0 0 14px;
+    color: #4b5563;
+    font-size: 14px;
+}
+
+/* リスト */
+.privacy-content ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.privacy-content li {
+    margin-bottom: 14px;
+    padding: 17px 20px;
+    background: #f9fafb;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+}
+
+.privacy-content li:last-child {
+    margin-bottom: 0;
+}
+
+.privacy-content li strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #374151;
+    font-size: 14px;
+}
+
+.privacy-content li p {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* 外部リンク */
+.privacy-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.privacy-links a {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.privacy-links a:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+/* フッター */
+.privacy-footer {
+    padding: 18px;
+    background: #f9fafb;
+    border-top: 1px solid #e9edf2;
+    text-align: center;
+}
+
+.privacy-footer p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+    .privacy-policy {
+        margin: 15px auto;
+        border-radius: 10px;
+    }
+
+    .privacy-header {
+        padding: 28px 22px 24px;
+    }
+
+    .privacy-header h1 {
+        font-size: 24px;
+    }
+
+    .privacy-content {
+        padding: 25px 20px;
+    }
+
+    .privacy-intro {
+        padding: 15px;
+        font-size: 13px;
+    }
+
+    .privacy-content h2 {
+        font-size: 17px;
+    }
+
+    .privacy-content p {
+        font-size: 13px;
+    }
+
+    .privacy-content li {
+        padding: 14px;
+    }
+
+    .privacy-links {
+        flex-direction: column;
+    }
+
+    .privacy-links a {
+        width: fit-content;
+    }
+}
