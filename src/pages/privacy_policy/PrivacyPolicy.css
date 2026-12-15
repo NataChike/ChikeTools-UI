@@ -227,3 +227,27 @@
         width: fit-content;
     }
 }
+/* 運営者・お問い合わせ情報 */
+.privacy-contact {
+    padding: 16px 18px;
+    background: #f9fafb;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+}
+
+.privacy-contact p {
+    margin: 0 0 6px;
+}
+
+.privacy-contact p:last-child {
+    margin-bottom: 0;
+}
+
+.privacy-contact a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.privacy-contact a:hover {
+    text-decoration: underline;
+}
