@@ -251,3 +251,10 @@
 .privacy-contact a:hover {
     text-decoration: underline;
 }
+
+.privacy-policy > .privacy-header {
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
